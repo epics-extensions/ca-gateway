@@ -1,25 +1,63 @@
 CA Gateway Release Notes
 ========================
 
-## 2.1.4 (not released yet)
-[View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...master)
+## 2.2.0 (3 Dec 2026)
+[View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...R2-2-0-0)
 
-* Fix some compiler warnings
-* Ensure that ASL defaults to 1
+### Incompatible changes
+
+* PCRE support moved from the unmaintained legacy PCRE library to PCRE2
+  (#54, #66). The build option `USE_PCRE` is replaced by `USE_PCRE2`,
+  and the Gateway links against `libpcre2-8`.
+* The `-uid`/`-gid` options now abort the start-up if the user or group id
+  cannot be set (previously, failures were silently ignored).
+
+### Bug fixes
+
+* Fix a use-after-free crash when a client disconnects while its
+  put-callback is still pending upstream (#71)
 * Fix `-uid`/`-gid`: the group id was not changed when `-uid` came first
-  on the command line, leaving the gateway running with group root.
-  Supplementary groups are now dropped, and failures abort the start-up.
+  on the command line, leaving the Gateway running with group root.
+  Supplementary groups are now dropped as well.
+* Check the array size of incoming data, to avoid crashes caused by servers
+  sending badly formatted arrays (#47)
+* Fix handling of DBR_CTRL_xxx requests for channels with an empty array value
+* Fix logging of array values in the put log (#60)
+* Fix put logging with caPutLog 4.0/4.1 built against EPICS 7: the
+  Gateway used a smaller log data structure than the caPutLog library,
+  which then read beyond its end (see caPutLog issue #44)
+* Initialize the access security level (ASL) to its default of 1, to avoid
+  randomized access rights
+* Fix a buffer overrun and string handling issues in access security setup
+  and environment handling
+* Fix some compiler warnings
+
+### New features
+
 * Add `-caputlogjson` option for put logging in caPutLog's JSON format,
   which also logs array values (#46). Requires caPutLog >= 4.0 built
   against EPICS 7.
-* Fix put logging with caPutLog 4.0/4.1 built against EPICS 7: the
-  Gateway used a smaller log data structure than the caPutLog library,
-  which then read beyond its end (see caPutLog issue #44).
-* Fix build against caPutLog 4.1 (`caPutLogInit()` signature)
 * Add `-no_scripts` option to disable creation of the `gateway.killer` and
   `gateway.restart` files (#34)
+
+### Improvements
+
 * Use the largest possible gpHash table size for the PV lists, improving
-  name lookup performance on gateways with many PVs (#38)
+  name lookup performance on Gateways with many PVs (#38)
+* For array callbacks, only zero-fill the unused part of the array,
+  improving performance for large arrays (#39)
+* Support caPutLog R4.1 (API change) and fix caPutLog includes on Base 3.x
+* Windows: require Windows 7 as minimal version, improve build settings
+* More detailed debug messages (PV names in debug output, `dumpdd` diagnostics)
+* Documentation: `-sip` takes a list of IP addresses
+
+### Testing and CI
+
+* New pytest-based test suite (by Ken Lauer), including regression tests
+  for #71, undefined enum timestamps and the `-uid`/`-gid` options
+* Tests detect Gateway crashes
+* CI: updated ci-scripts and GitHub Actions jobs, added a job building
+  the Gateway with AddressSanitizer
 
 ## 2.1.3 (15 Dec 2021)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-2-0...R2-1-3-0)
