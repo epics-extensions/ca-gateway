@@ -58,6 +58,10 @@ void printRecentHistory(void);
 
 class gateAs;
 
+#ifdef WITH_CAPUTLOG_JSON
+class CaPutJsonLogTask;
+#endif
+
 // Parameters to both client and server sides
 class gateResources
 {
@@ -128,6 +132,9 @@ public:
 #ifdef WITH_CAPUTLOG
 	int setCaPutlogAddress(const char* address);
 	const char* caputlogAddress(void) const	{ return caputlog_address?caputlog_address:"NULL"; }
+    void setCaPutlogJson(bool json) { caputlog_json = json;}
+    bool caputlogJson(void) const { return caputlog_json; }
+    const char* caputlogFormatString(void) const { return caputlog_json ? "json" : "plain"; }
     int hasCaPutlogAddress(void) const { return caputlog_address?1:0; }
 	int caPutLog_Init(void);
     void caPutLog_Send(const char *user,
@@ -158,6 +165,10 @@ private:
 	char *access_file, *pvlist_file, *command_file, *putlog_file, *report_file;
 #ifdef WITH_CAPUTLOG
     char *caputlog_address;
+    bool caputlog_json;
+#ifdef WITH_CAPUTLOG_JSON
+    CaPutJsonLogTask *json_logger;
+#endif
 #endif
 	int debug_level, ro;
 	bool serverMode;

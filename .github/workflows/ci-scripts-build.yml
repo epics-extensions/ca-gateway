@@ -84,6 +84,13 @@ jobs:
             set: "base-7.0"
             name: "B-7.0 Ub-24 clang-18 C++11"
 
+          # caPutLog < 4.2 (LOGDATA layout depends on JSON_AND_ARRAYS_SUPPORTED)
+          - os: ubuntu-24.04
+            cmp: gcc
+            configuration: default
+            set: "base-7.0-caputlog-4.1"
+            name: "B-7.0 Ub-24 gcc-13 caPutLog-4.1"
+
 # MacOS and Windows builds need regex library
 #          - os: macos-latest
 #            cmp: clang
