@@ -26,8 +26,8 @@
 
 #define GATEWAY_VERSION       2
 #define GATEWAY_REVISION      2
-#define GATEWAY_MODIFICATION  0
-#define GATEWAY_DEV_SNAPSHOT  ""
+#define GATEWAY_MODIFICATION  1
+#define GATEWAY_DEV_SNAPSHOT  "-DEV"
 
 #define stringOf(TOKEN) #TOKEN
 #define xstringOf(TOKEN) stringOf(TOKEN)

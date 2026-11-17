@@ -1,6 +1,9 @@
 CA Gateway Release Notes
 ========================
 
+## 2.2.1 (not released yet)
+[View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-2-0-0...master)
+
 ## 2.2.0 (3 Dec 2026)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...R2-2-0-0)
 
