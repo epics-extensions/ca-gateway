@@ -73,6 +73,15 @@ ifdef CAPUTLOG
   USR_LIBS += caPutLog $(EPICS_BASE_IOC_LIBS)
   USR_CXXFLAGS += -DWITH_CAPUTLOG
   USR_CFLAGS += -DWITH_CAPUTLOG
+  # JSON format (and array) support, if caPutLog provides it
+  # caPutLog < 4.2 installs caPutJsonLogTask.h exactly when it was built
+  # with JSON_AND_ARRAYS_SUPPORTED, which changes the size of LOGDATA in
+  # caPutLogTask.h. Define it the same way to match the library.
+  # (caPutLog >= 4.2 always has the array fields and ignores the macro.)
+  ifneq ($(wildcard $(CAPUTLOG)/include/caPutJsonLogTask.h),)
+    USR_CXXFLAGS += -DWITH_CAPUTLOG_JSON -DJSON_AND_ARRAYS_SUPPORTED
+    USR_CFLAGS += -DWITH_CAPUTLOG_JSON -DJSON_AND_ARRAYS_SUPPORTED
+  endif
 endif
 
 PROD_HOST = gateway

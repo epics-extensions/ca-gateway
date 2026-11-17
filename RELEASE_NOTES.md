@@ -9,6 +9,13 @@ CA Gateway Release Notes
 * Fix `-uid`/`-gid`: the group id was not changed when `-uid` came first
   on the command line, leaving the gateway running with group root.
   Supplementary groups are now dropped, and failures abort the start-up.
+* Add `-caputlogjson` option for put logging in caPutLog's JSON format,
+  which also logs array values (#46). Requires caPutLog >= 4.0 built
+  against EPICS 7.
+* Fix put logging with caPutLog 4.0/4.1 built against EPICS 7: the
+  Gateway used a smaller log data structure than the caPutLog library,
+  which then read beyond its end (see caPutLog issue #44).
+* Fix build against caPutLog 4.1 (`caPutLogInit()` signature)
 
 ## 2.1.3 (15 Dec 2021)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-2-0...R2-1-3-0)

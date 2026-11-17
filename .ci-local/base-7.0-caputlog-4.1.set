@@ -1,0 +1,7 @@
+# Base 7.0 with caPutLog 4.1
+# (before 4.2, LOGDATA depends on JSON_AND_ARRAYS_SUPPORTED)
+MODULES=pcas caPutLog
+
+BASE=7.0
+BASE_RECURSIVE=NO
+CAPUTLOG=R4.1
