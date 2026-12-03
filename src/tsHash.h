@@ -28,10 +28,13 @@ private:
 	// friend class tsDLHashIter<T>;
 
 public:
+    // The gateway may serve many PVs, and gpHash resolves collisions by
+    // linear search with string compares, so use the largest table gpHash
+    // supports (65536 buckets, i.e. 512kB per table on 64-bit hosts).
     tsHash(void)
 	{
 		hash_table=0;
-		gphInitPvt(&hash_table,2048); // 2048 is a guess
+		gphInitPvt(&hash_table,65536);
 	}
 
 	~tsHash(void)
