@@ -453,6 +453,13 @@ later.
         (e.g. because of a MDEL). This also solves problems with record
         fields like HOPR or EGU if they are modified during run-time.
       </td>
+    </tr>
+    <tr>
+      <td>-no_scripts</td>
+      <td>Do not create the <strong>gateway.killer</strong> and
+        <strong>gateway.restart</strong> script files in the home directory
+        (e.g. when the Gateway is managed by systemd). Not available on WIN32.</td>
+    </tr>
   </tbody>
 </table>
 <br>
@@ -488,7 +495,9 @@ or the current Gateway otherwise. Consequently, it can be run to kill the
 server in server mode or the current Gateway otherwise. The other command
 lines can be pasted to a shell to do the other actions. The file<strong>
 gateway.restart</strong> can be used to kill the current Gateway, whether in
-server mode or not. These files and features are not available on WIN32.</p>
+server mode or not. Creation of these files can be disabled with the
+<strong>-no_scripts</strong> option. These files and features are not
+available on WIN32.</p>
 
 <p>The Gateway can also create a file named <strong>gateway.reserve</strong>.
 It does this to get around a problem that a process can only open files with

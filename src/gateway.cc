@@ -178,6 +178,7 @@ void operator delete(void* x)
   #define PARM_CAPUTLOG       28
   #define PARM_CAPUTLOGJSON   29
 #endif
+#define PARM_NO_SCRIPTS       30
 
 #define HOME_DIR_SIZE    300
 
@@ -191,6 +192,7 @@ static int client_port=0;
 static int make_server=0;
 static bool cache=1;
 static bool archive=0;
+static bool make_scripts=true;
 static char *home_directory;
 static const char *log_file=NULL;
 static const char *putlog_file=NULL;
@@ -245,6 +247,7 @@ static PARM_STUFF ptable[] = {
     { "-mask",                5, PARM_MASK,        "event_mask" },
 	{ "-no_cache",            9, PARM_CACHE,       "(no caching)" },
 	{ "-archive",             8, PARM_ARCHIVE,     "archive monitor" },
+    { "-no_scripts",         11, PARM_NO_SCRIPTS,  "(no killer/restart files)" },
     { "-help",                5, PARM_HELP,        NULL },
     { NULL,                  -1, -1,               NULL }
 };
@@ -413,90 +416,90 @@ static int startEverything(char *prefix)
 
 #ifndef _WIN32
 	// Make script file ("gateway.killer" by default)
-	errno=0;
-	if((fp=fopen(GATE_SCRIPT_FILE,"w"))==(FILE*)NULL) {
-		fprintf(stderr,"Opening script file failed: %s\n",
-		  GATE_SCRIPT_FILE);
-		fflush(stderr);
-		perror("Reason");
-		fflush(stderr);
-		fp=stderr;
-	}
-	fprintf(fp,"\n");
-	fprintf(fp,"# options:\n");
-	fprintf(fp,"# home=<%s>\n",home_directory);
-	fprintf(fp,"# log file=<%s>\n",log_file);
-	fprintf(fp,"# access file=<%s>\n",global_resources->accessFile());
-	fprintf(fp,"# pvlist file=<%s>\n",global_resources->listFile());
-	fprintf(fp,"# command file=<%s>\n",global_resources->commandFile());
-	fprintf(fp,"# putlog file=<%s>\n",global_resources->putlogFile());
+	if(make_scripts) {
+		errno=0;
+		if((fp=fopen(GATE_SCRIPT_FILE,"w"))==(FILE*)NULL) {
+			fprintf(stderr,"Opening script file failed: %s\n",
+			  GATE_SCRIPT_FILE);
+			fflush(stderr);
+			perror("Reason");
+			fflush(stderr);
+			fp=stderr;
+		}
+		fprintf(fp,"\n");
+		fprintf(fp,"# options:\n");
+		fprintf(fp,"# home=<%s>\n",home_directory);
+		fprintf(fp,"# log file=<%s>\n",log_file);
+		fprintf(fp,"# access file=<%s>\n",global_resources->accessFile());
+		fprintf(fp,"# pvlist file=<%s>\n",global_resources->listFile());
+		fprintf(fp,"# command file=<%s>\n",global_resources->commandFile());
+		fprintf(fp,"# putlog file=<%s>\n",global_resources->putlogFile());
 #ifdef WITH_CAPUTLOG
-    fprintf(fp,"# caputlog address=<%s>\n",global_resources->caputlogAddress());
-    fprintf(fp,"# caputlog format=<%s>\n",global_resources->caputlogFormatString());
+		fprintf(fp,"# caputlog address=<%s>\n",global_resources->caputlogAddress());
+		fprintf(fp,"# caputlog format=<%s>\n",global_resources->caputlogFormatString());
 #endif
-	fprintf(fp,"# report file=<%s>\n",global_resources->reportFile());
-	fprintf(fp,"# debug level=%d\n",global_resources->debugLevel());
-	fprintf(fp,"# dead timeout=%ld\n",global_resources->deadTimeout());
-	fprintf(fp,"# connect timeout=%ld\n",global_resources->connectTimeout());
-	fprintf(fp,"# disconnect timeout=%ld\n",global_resources->disconnectTimeout());
-	fprintf(fp,"# reconnect inhibit time=%ld\n",global_resources->reconnectInhibit());
-	fprintf(fp,"# inactive timeout=%ld\n",global_resources->inactiveTimeout());
-	fprintf(fp,"# event mask=%s\n",global_resources->eventMaskString());
-	fprintf(fp,"# user id=%ld\n",(long)getuid());
-	fprintf(fp,"# group id=%ld\n",(long)getgid());
-	fprintf(fp,"# caching=%s\n",global_resources->getCacheMode() ? "enabled" : "disabled" );
-	fprintf(fp,"# archive monitor=%s\n",global_resources->getArchiveMode() ? "enabled" : "disabled" );
+		fprintf(fp,"# report file=<%s>\n",global_resources->reportFile());
+		fprintf(fp,"# debug level=%d\n",global_resources->debugLevel());
+		fprintf(fp,"# dead timeout=%ld\n",global_resources->deadTimeout());
+		fprintf(fp,"# connect timeout=%ld\n",global_resources->connectTimeout());
+		fprintf(fp,"# disconnect timeout=%ld\n",global_resources->disconnectTimeout());
+		fprintf(fp,"# reconnect inhibit time=%ld\n",global_resources->reconnectInhibit());
+		fprintf(fp,"# inactive timeout=%ld\n",global_resources->inactiveTimeout());
+		fprintf(fp,"# event mask=%s\n",global_resources->eventMaskString());
+		fprintf(fp,"# user id=%ld\n",(long)getuid());
+		fprintf(fp,"# group id=%ld\n",(long)getgid());
+		fprintf(fp,"# caching=%s\n",global_resources->getCacheMode() ? "enabled" : "disabled" );
+		fprintf(fp,"# archive monitor=%s\n",global_resources->getArchiveMode() ? "enabled" : "disabled" );
 
-	// Print command-line arguments
-	fprintf(fp,"# \n");
-	fprintf(fp,"# environment set from command line:\n");
-	if(client_ip_addr) {
-		fprintf(fp,"# %s\n",gate_ca_list);
-		fprintf(fp,"# %s\n",gate_ca_auto_list);
-	}
-	if(server_ip_addr) fprintf(fp,"# %s\n",gate_cas_addr);
-	if(server_ignore_ip_addr) fprintf(fp,"# %s\n",gate_cas_ignore_addr);
-	if(client_port) fprintf(fp,"# %s\n",gate_ca_port);
-	if(server_port) fprintf(fp,"# %s\n",gate_cas_port);
+		// Print command-line arguments
+		fprintf(fp,"# \n");
+		fprintf(fp,"# environment set from command line:\n");
+		if(client_ip_addr) {
+			fprintf(fp,"# %s\n",gate_ca_list);
+			fprintf(fp,"# %s\n",gate_ca_auto_list);
+		}
+		if(server_ip_addr) fprintf(fp,"# %s\n",gate_cas_addr);
+		if(server_ignore_ip_addr) fprintf(fp,"# %s\n",gate_cas_ignore_addr);
+		if(client_port) fprintf(fp,"# %s\n",gate_ca_port);
+		if(server_port) fprintf(fp,"# %s\n",gate_cas_port);
 
-	// Print kill information
-	fprintf(fp,"# \n");
-	fprintf(fp,"# use the following to execute commands in command file:\n");
-	fprintf(fp,"#    kill -USR1 %d\n",sid);
-	fprintf(fp,"# use the following to get a PV summary report in the log:\n");
-	fprintf(fp,"#    kill -USR2 %d\n",sid);
+		// Print kill information
+		fprintf(fp,"# \n");
+		fprintf(fp,"# use the following to execute commands in command file:\n");
+		fprintf(fp,"#    kill -USR1 %d\n",sid);
+		fprintf(fp,"# use the following to get a PV summary report in the log:\n");
+		fprintf(fp,"#    kill -USR2 %d\n",sid);
 
-	fprintf(fp,"# \n");
+		fprintf(fp,"# \n");
 
-	if(global_resources->isReadOnly()) {
-		fprintf(fp,"# Gateway running in read-only mode.\n");
-	}
+		if(global_resources->isReadOnly()) {
+			fprintf(fp,"# Gateway running in read-only mode.\n");
+		}
 
-	fprintf(fp,"\n kill %ld # to kill everything\n\n",(long)parent_pid);
-	fprintf(fp,"\n # kill %u # to kill off this gateway\n\n",sid);
-	fflush(fp);
+		fprintf(fp,"\n kill %ld # to kill everything\n\n",(long)parent_pid);
+		fprintf(fp,"\n # kill %u # to kill off this gateway\n\n",sid);
+		fflush(fp);
 
-	if(fp!=stderr) fclose(fp);
-	chmod(GATE_SCRIPT_FILE,00755);
-#endif  //#ifndef _WIN32
+		if(fp!=stderr) fclose(fp);
+		chmod(GATE_SCRIPT_FILE,00755);
 
-#ifndef _WIN32
-	// Make script file ("gateway.restart" by default)
-	errno=0;
-	if((fp=fopen(GATE_RESTART_FILE,"w"))==(FILE*)NULL) {
-		fprintf(stderr,"Opening restart file failed: %s\n",
-		  GATE_RESTART_FILE);
-		fflush(stderr);
-		perror("Reason");
-		fflush(stderr);
-		fp=stderr;
-	}
+		// Make script file ("gateway.restart" by default)
+		errno=0;
+		if((fp=fopen(GATE_RESTART_FILE,"w"))==(FILE*)NULL) {
+			fprintf(stderr,"Opening restart file failed: %s\n",
+			  GATE_RESTART_FILE);
+			fflush(stderr);
+			perror("Reason");
+			fflush(stderr);
+			fp=stderr;
+		}
 
-	fprintf(fp,"\n kill %d # to kill off this gateway\n\n",sid);
-	fflush(fp);
+		fprintf(fp,"\n kill %d # to kill off this gateway\n\n",sid);
+		fflush(fp);
 
-	if(fp!=stderr) fclose(fp);
-	chmod(GATE_RESTART_FILE,00755);
+		if(fp!=stderr) fclose(fp);
+		chmod(GATE_RESTART_FILE,00755);
+	} // if(make_scripts)
 #endif  //#ifndef _WIN32
 
 	// Increase process limits to max
@@ -788,6 +791,10 @@ int main(int argc, char** argv)
 					break;
 				case PARM_ARCHIVE:
 					archive=1;
+					not_done=0;
+					break;
+				case PARM_NO_SCRIPTS:
+					make_scripts=false;
 					not_done=0;
 					break;
 				case PARM_RO:
@@ -1514,6 +1521,9 @@ static void print_instructions(void)
 
 	pr(stderr,"-archive: Enables archive monitor. Additional log event monitor is \n");
 	pr(stderr," is created.\n");
+
+	pr(stderr,"-no_scripts: Do not create the gateway.killer and gateway.restart\n");
+	pr(stderr," script files in the home directory (e.g. when managed by systemd).\n");
 
 }
 

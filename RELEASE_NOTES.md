@@ -16,6 +16,8 @@ CA Gateway Release Notes
   Gateway used a smaller log data structure than the caPutLog library,
   which then read beyond its end (see caPutLog issue #44).
 * Fix build against caPutLog 4.1 (`caPutLogInit()` signature)
+* Add `-no_scripts` option to disable creation of the `gateway.killer` and
+  `gateway.restart` files (#34)
 
 ## 2.1.3 (15 Dec 2021)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-2-0...R2-1-3-0)
