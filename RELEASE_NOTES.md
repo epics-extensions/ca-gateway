@@ -4,6 +4,20 @@ CA Gateway Release Notes
 ## 2.2.1 (not released yet)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-2-0-0...master)
 
+### Bug fixes
+
+* Fix the connect timeout for new PVs.
+  It was measured in whole seconds and checked once per second,
+  so a new PV was given up at the next full second,
+  often before the answer from the server came back
+  (with the default of 1 second, after anything between 0 and 1 second).
+  The timeout is now measured with sub-second precision
+  and checked every 0.1 seconds (or more often, for shorter timeouts).
+
+### New features
+
+* The `-connect_timeout` option accepts fractional values (e.g. `0.5`).
+
 ## 2.2.0 (3 Dec 2026)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...R2-2-0-0)
 

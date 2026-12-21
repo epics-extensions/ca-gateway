@@ -48,6 +48,7 @@ extern "C" {
 #include "cadef.h"
 #include "db_access.h"
 }
+#include "epicsTime.h"
 
 typedef evargs EVENT_ARGS;
 typedef struct access_rights_handler_args	ACCESS_ARGS;
@@ -182,7 +183,8 @@ public:
 	time_t timeAlive(void) const;
 	time_t timeActive(void) const;
 	time_t timeInactive(void) const;
-	time_t timeConnecting(void) const;
+	double timeConnecting(void) const;
+	double timeConnecting(const epicsTime& now) const;
 	time_t timeDead(void) const;
 	time_t timeDisconnected(void) const;
 
@@ -281,6 +283,7 @@ private:
 	time_t no_connect_time; // when no one connected to held PV
 	time_t dead_alive_time; // when PV went from dead to alive
 	time_t last_trans_time; // last transaction (put or get) occurred at this time
+	epicsTime connect_time;  // when the connect attempt started (sub-second precision)
 
 	//gjansa: until something better is found out
 	unsigned int bytes;
@@ -359,8 +362,10 @@ inline time_t gatePvData::timeDead(void) const
 
 inline time_t gatePvData::timeAlive(void) const
 	{ return (!dead())?(time(NULL)-dead_alive_time):0; }
-inline time_t gatePvData::timeConnecting(void) const
-	{ return (time(NULL)-dead_alive_time); }
+inline double gatePvData::timeConnecting(const epicsTime& now) const
+	{ return (now-connect_time); }
+inline double gatePvData::timeConnecting(void) const
+	{ return timeConnecting(epicsTime::getCurrent()); }
 
 inline void gatePvData::setReconnectTime(void) { time(&dead_alive_time); }
 inline void gatePvData::setInactiveTime(void)  { time(&no_connect_time); }
@@ -372,6 +377,7 @@ inline void gatePvData::setTimes(void)
 {
 	time(&dead_alive_time);
 	no_connect_time=last_trans_time=dead_alive_time;
+	connect_time=epicsTime::getCurrent();
 }
 
 inline void gatePvData::setDeathTime(void)

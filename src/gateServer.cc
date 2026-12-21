@@ -843,7 +843,7 @@ void gateServer::report2(void)
 		pv=iter->getData();
 		if(pv && pv->getState() == gatePvConnect && pv->name()) {
 			fprintf(fp," CON %-33s %s",pv->name(),
-			  timeString(pv->timeConnecting()));
+			  timeString((time_t)pv->timeConnecting()));
 			pEntry=pv->getEntry();
 			if(pEntry) {
 				fprintf(fp," %-16s %d %s\n",
@@ -1045,7 +1045,7 @@ gateServer::gateServer(char *prefix ) :
 #endif
 	last_dead_cleanup(time(NULL)),
 	last_inactive_cleanup(time(NULL)),
-	last_connect_cleanup(time(NULL)),
+	last_connect_cleanup(epicsTime::getCurrent()),
 	last_beacon_time(time(NULL)),
 	suppressed_refresh_flag(0)
 {
@@ -1296,9 +1296,15 @@ void gateServer::connectCleanup(void)
 	gateDebug0(51,"gateServer::connectCleanup()\n");
 	gatePvData* pv;
 
-	if(global_resources->connectTimeout()>0 &&
-	   timeConnectCleanup()<global_resources->connectTimeout())
+	// Check often enough that a PV gets its full connect timeout,
+	// but not on every pass of the main loop
+	double timeout=global_resources->connectTimeout();
+	double interval=GATE_CONNECT_CHECK_INTERVAL;
+	if(timeout<interval) interval=timeout;
+	if(timeout>0 && timeConnectCleanup()<interval)
 		return;
+
+	epicsTime now=epicsTime::getCurrent();
 
 #if DEBUG_PV_CON_LIST
 	unsigned long pos=1;
@@ -1307,7 +1313,7 @@ void gateServer::connectCleanup(void)
 
 #if DEBUG_PV_CONNNECT_CLEANUP
 	printf("\ngateServer::connectCleanup: "
-	  "timeConnectCleanup=%ld timeDeadCheck=%ld\n"
+	  "timeConnectCleanup=%.3f timeDeadCheck=%ld\n"
 	  "  timeInactiveCheck=%ld elapsedTime=%ld\n",
 	  timeConnectCleanup(),timeDeadCheck(),
 	  timeInactiveCheck(),time(NULL)-start_time);
@@ -1325,14 +1331,14 @@ void gateServer::connectCleanup(void)
 		pv=pNode->getData();
 #if DEBUG_PV_CON_LIST
 		printf("  Node %ld: name=%s\n"
-		  "  timeConnecting=%ld totalElements=%d getStateName=%s\n",
+		  "  timeConnecting=%.3f totalElements=%d getStateName=%s\n",
 		  pos,
 		  pv->name(),pv->timeConnecting(),pv->totalElements(),
 		  pv->getStateName());
 		printf("Pointers: iter=%x tmpIter=0x%x\n",
 		  iter.pointer(),tmpIter.pointer());
 #endif
-		if(pv->timeConnecting()>=global_resources->connectTimeout())
+		if(pv->timeConnecting(now)>=timeout)
 		{
 			gateDebug1(3,"gateServer::connectCleanup() "
 
@@ -1340,7 +1346,7 @@ void gateServer::connectCleanup(void)
 			// clean from connecting list
 #if DEBUG_PV_CON_LIST
 			printf("  Removing node (0x%x) %ld of %ld [%lu|%lu|%lu,%lu|%lu,%lu,%lu]: name=%s\n"
-			  "  timeConnecting=%ld totalElements=%d getStateName=%s\n",
+			  "  timeConnecting=%.3f totalElements=%d getStateName=%s\n",
 			  pNode,pos,total,
 			  total_vc,total_pv,total_active,total_inactive,
 			  total_connecting,total_dead,total_disconnected,
