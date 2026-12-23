@@ -84,6 +84,8 @@ ifdef CAPUTLOG
   endif
 endif
 
+PROD_CMD = gateway
+# For compatibility with EPICS base < 7.0.5:
 PROD_HOST = gateway
 
 include $(TOP)/configure/RULES
