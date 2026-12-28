@@ -287,7 +287,7 @@ public:
 
 	time_t timeDeadCheck(void) const;
 	time_t timeInactiveCheck(void) const;
-	time_t timeConnectCleanup(void) const;
+	double timeConnectCleanup(void) const;
 	time_t timeSinceLastBeacon(void) const;
 
 	tsDLHashList<gateVcData>* vcList(void) { return &vc_list; }
@@ -309,7 +309,7 @@ private:
 
 	time_t last_dead_cleanup;		// checked dead PVs for cleanup here
 	time_t last_inactive_cleanup;	// checked inactive PVs for cleanup here
-	time_t last_connect_cleanup;	// cleared out connect pending list here
+	epicsTime last_connect_cleanup;	// cleared out connect pending list here
 	time_t last_beacon_time;	    // last time a beacon was sent
 
 	int suppressed_refresh_flag;	// flag to remember suppressed beacons
@@ -345,8 +345,8 @@ inline time_t gateServer::timeDeadCheck(void) const
 	{ return time(NULL)-last_dead_cleanup; }
 inline time_t gateServer::timeInactiveCheck(void) const
 	{ return time(NULL)-last_inactive_cleanup; }
-inline time_t gateServer::timeConnectCleanup(void) const
-	{ return time(NULL)-last_connect_cleanup; }
+inline double gateServer::timeConnectCleanup(void) const
+	{ return epicsTime::getCurrent()-last_connect_cleanup; }
 inline time_t gateServer::timeSinceLastBeacon(void) const
 	{ return time(NULL)-last_beacon_time; }
 
@@ -355,7 +355,7 @@ inline void gateServer::setDeadCheckTime(void)
 inline void gateServer::setInactiveCheckTime(void)
 	{ time(&last_inactive_cleanup); }
 inline void gateServer::setConnectCheckTime(void)
-	{ time(&last_connect_cleanup); }
+	{ last_connect_cleanup=epicsTime::getCurrent(); }
 inline void gateServer::setFirstReconnectTime(void)
 	{ time(&last_beacon_time); }
 

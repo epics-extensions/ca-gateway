@@ -24,6 +24,8 @@
 #define GATE_REPORT_FILE    "gateway.report"
 
 #define GATE_CONNECT_TIMEOUT      1
+// Interval (in seconds) for checking the connecting PVs for connect timeouts
+#define GATE_CONNECT_CHECK_INTERVAL 0.1
 #define GATE_INACTIVE_TIMEOUT   (60*60*2)
 #define GATE_DEAD_TIMEOUT       (60*2)
 #define GATE_DISCONNECT_TIMEOUT (60*60*2)
@@ -92,14 +94,14 @@ public:
 	unsigned long eventMask(void) const		{ return event_mask; }
 	const char* eventMaskString(void) const	{ return event_mask_string; }
 
-	void setConnectTimeout(time_t sec)		{ connect_timeout=sec; }
+	void setConnectTimeout(double sec)		{ connect_timeout=sec; }
 	void setInactiveTimeout(time_t sec)		{ inactive_timeout=sec; }
 	void setDeadTimeout(time_t sec)			{ dead_timeout=sec; }
 	void setDisconnectTimeout(time_t sec)	{ disconnect_timeout=sec; }
 	void setReconnectInhibit(time_t sec)	{ reconnect_inhibit=sec; }
 
 	int debugLevel(void) const			{ return debug_level; }
-	time_t connectTimeout(void) const	{ return connect_timeout; }
+	double connectTimeout(void) const	{ return connect_timeout; }
 	time_t inactiveTimeout(void) const	{ return inactive_timeout; }
 	time_t deadTimeout(void) const		{ return dead_timeout; }
 	time_t disconnectTimeout(void) const	{ return disconnect_timeout; }
@@ -177,7 +179,8 @@ private:
 	unsigned long maxBytes;
 	unsigned long event_mask;
 	char event_mask_string[4];
-	time_t connect_timeout,inactive_timeout,dead_timeout;
+	double connect_timeout;
+	time_t inactive_timeout,dead_timeout;
 	time_t disconnect_timeout,reconnect_inhibit;
 	gateAs* as;
 	FILE *putlogFp;

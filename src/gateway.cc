@@ -111,7 +111,8 @@ void operator delete(void* x)
 //  -caputlogjson = address (IP:port) for caPutLog server (json format)
 //	-report file_name = report file
 //	-home directory = the program's home directory
-//	-connect_timeout number = clear PV connect requests every number seconds
+//	-connect_timeout number = clear PV connect requests after number seconds
+//	                          (fractional values allowed)
 //	-inactive_timeout number = Hold inactive PV connections for number seconds
 //	-dead_timeout number = Hold PV connections with no user for number seconds
 //	-cip ip_addr_list = CA client library IP address list (exclusive)
@@ -441,7 +442,7 @@ static int startEverything(char *prefix)
 		fprintf(fp,"# report file=<%s>\n",global_resources->reportFile());
 		fprintf(fp,"# debug level=%d\n",global_resources->debugLevel());
 		fprintf(fp,"# dead timeout=%ld\n",global_resources->deadTimeout());
-		fprintf(fp,"# connect timeout=%ld\n",global_resources->connectTimeout());
+		fprintf(fp,"# connect timeout=%g\n",global_resources->connectTimeout());
 		fprintf(fp,"# disconnect timeout=%ld\n",global_resources->disconnectTimeout());
 		fprintf(fp,"# reconnect inhibit time=%ld\n",global_resources->reconnectInhibit());
 		fprintf(fp,"# inactive timeout=%ld\n",global_resources->inactiveTimeout());
@@ -707,7 +708,7 @@ int main(int argc, char** argv)
 	int level=0;
 	int read_only=0;
 	unsigned long mask=0;
-	int connect_tout=-1;
+	double connect_tout=-1;
 	int inactive_tout=-1;
 	int dead_tout=-1;
 	int disconnect_tout=-1;
@@ -1026,7 +1027,7 @@ int main(int argc, char** argv)
 					else {
 						if(argv[i][0]=='-') no_error=0;
 						else {
-							if(sscanf(argv[i],"%d",&connect_tout)<1) {
+							if(sscanf(argv[i],"%lf",&connect_tout)<1) {
 								fprintf(stderr,"\nBad value %s for %s\n",
 								  argv[i],ptable[j].parm);
 								no_error=0;
@@ -1135,7 +1136,7 @@ int main(int argc, char** argv)
 #endif
 		fprintf(stderr,"\treport=%s\n",gr->reportFile());
 		fprintf(stderr,"\tdead=%ld\n",gr->deadTimeout());
-		fprintf(stderr,"\tconnect=%ld\n",gr->connectTimeout());
+		fprintf(stderr,"\tconnect=%g\n",gr->connectTimeout());
 		fprintf(stderr,"\tdisconnect=%ld\n",gr->disconnectTimeout());
 		fprintf(stderr,"\treconnect=%ld\n",gr->reconnectInhibit());
 		fprintf(stderr,"\tinactive=%ld\n",gr->inactiveTimeout());
@@ -1368,7 +1369,7 @@ int main(int argc, char** argv)
 #endif
 		fprintf(stderr," report file = <%s>\n",gr->reportFile());
 		fprintf(stderr," debug level = %d\n",gr->debugLevel());
-		fprintf(stderr," connect timeout = %ld\n",gr->connectTimeout());
+		fprintf(stderr," connect timeout = %g\n",gr->connectTimeout());
 		fprintf(stderr," disconnect timeout = %ld\n",gr->disconnectTimeout());
 		fprintf(stderr," reconnect inhibit time = %ld\n",gr->reconnectInhibit());
 		fprintf(stderr," inactive timeout = %ld\n",gr->inactiveTimeout());
@@ -1475,7 +1476,7 @@ static void print_instructions(void)
 
 	pr(stderr,"-connect_timeout seconds: The amount of time that the\n");
 	pr(stderr," gateway will allow a PV search to continue before marking the\n");
-	pr(stderr," PV as being not found.\n\n");
+	pr(stderr," PV as being not found. Fractional values (e.g. 0.5) are allowed.\n\n");
 
 	pr(stderr,"-inactive_timeout seconds: The amount of time that the gateway\n");
 	pr(stderr," will hold the real connection to an unused PV.  If no gateway\n");
