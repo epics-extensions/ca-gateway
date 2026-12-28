@@ -5,12 +5,12 @@
 
 import importlib.util
 
-project = "EPICS Channel Access Gateway"
+project = "EPICS Channel Access Gateway v3"
 author = "EPICS Collaboration"
 copyright = "EPICS Collaboration; see LICENSE"
-# The rsrv-based gateway has no release yet.
-version = "development"
-release = "development"
+# Version 3 has no release yet.
+version = "3 (development)"
+release = "3 (development)"
 
 extensions = [
     "sphinx.ext.todo",
@@ -49,13 +49,13 @@ if importlib.util.find_spec("furo"):
 else:
     html_theme = "alabaster"
     html_theme_options = {"fixed_sidebar": True, "page_width": "1100px"}
-html_title = "CA Gateway documentation"
+html_title = "CA Gateway v3 documentation"
 html_show_sourcelink = False
 
 # --- LaTeX / PDF --------------------------------------------------------------------------
 latex_engine = "pdflatex"
 latex_documents = [
-    ("index", "ca-gateway.tex", "EPICS Channel Access Gateway", author, "manual"),
+    ("index", "ca-gateway.tex", "EPICS Channel Access Gateway v3", author, "manual"),
 ]
 latex_elements = {
     "papersize": "a4paper",

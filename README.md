@@ -1,65 +1,38 @@
 <a target="_blank" href="https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Av3">![GitHub Actions status][badge.gha]</a>
 
+# EPICS Channel Access Gateway v3
 
-# Channel Access PV Gateway (rsrv-based rewrite)
+The [EPICS](https://epics-controls.org) Channel Access Gateway
+connects Channel Access clients on one network to the IOCs on another,
+sharing one connection per PV among all its clients.
+It decides which PVs are visible, renames PVs,
+enforces access security and logs writes.
+
+Version 3 is a rewrite based on `rsrv`,
+the Channel Access server of EPICS Base.
 
 > [!WARNING]
-> **Work in progress.**
-> This branch is an experimental rewrite of the CA Gateway.
-> It has not been released and is not yet ready for production use:
-> configuration and commands may still change.
-> The classic Gateway is on the
-> [`master` branch](https://github.com/epics-extensions/ca-gateway).
+> Version 3 is under development and has not been released yet.
+> It is not ready for production use:
+> its configuration format and commands may still change.
 > Feedback from testing is very welcome.
 
-The [EPICS](https://epics-controls.org) Channel Access PV Gateway is both a
-Channel Access server and Channel Access client.
-It provides a means for many clients to access a process variable,
-while making only one connection to the server that owns the process variable.
+- [**Documentation**](https://epics-extensions.github.io/ca-gateway/) -
+  start here
+- [Source Code](https://github.com/epics-extensions/ca-gateway/tree/v3) -
+  the `v3` branch
+- [Issue Tracker](https://github.com/epics-extensions/ca-gateway/issues) -
+  when things don't work (please mention the version)
+- [Releases](https://github.com/epics-extensions/ca-gateway/releases) -
+  no version 3 yet
+- [Classic Gateway](https://github.com/epics-extensions/ca-gateway/tree/master) -
+  versions 1 and 2, on the `master` branch
 
-It also provides additional access security beyond that on the server.
-It thus protects critical servers while providing possibly restricted access
-to needed process variables.
+## License
 
-The Gateway typically runs on a machine with multiple network cards,
-and the clients and the server may be on different subnets.
-
-This rewrite is built on `rsrv`, the Channel Access server of an IOC,
-instead of the PCAS server library.
-Its configuration follows the pvAccess gateway of
-[p4p](https://github.com/epics-base/p4p):
-one gateway can serve several networks, each through its own Gateway Server,
-and find PVs on several networks, each through its own Gateway Client.
-
-## Documentation
-
-The documentation is published at
-**<https://epics-extensions.github.io/ca-gateway/>**.
-Its sources are in [`documentation/`](documentation/).
-
-- [Your first gateway](https://epics-extensions.github.io/ca-gateway/tutorials/first-gateway.html)
-  is a tutorial to start with.
-- [Build and install](https://epics-extensions.github.io/ca-gateway/how-to/build-and-install.html)
-  lists the requirements and the build steps.
-- [Migrate from the classic Gateway](https://epics-extensions.github.io/ca-gateway/how-to/migrate-from-v2.html)
-  and the [comparison with the classic Gateway](https://epics-extensions.github.io/ca-gateway/reference/v2-comparison.html)
-  cover what changes for an existing installation.
-
-## Dependencies
-
-- EPICS Base 3.15 or 7.0 (3.14 is not supported).
-- PCRE2 (`libpcre2-dev` or `pcre2-devel`).
-- Optional, for put logging to a log server:
-  [caPutLog](https://github.com/epics-modules/caPutLog) 4.1 or later
-  (only its header files are used).
-
-The PCAS module is not needed.
-
-## Continuous Integration
-
-The CI jobs for this branch run on
-[GitHub Actions](https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Av3),
-building against Base 3.15 and 7.0 and running the test suite in `testTop/`.
+The gateway is distributed subject to a Software License Agreement
+found in the file [`LICENSE`](LICENSE)
+that is included with this distribution.
 
 <!-- Links -->
 [badge.gha]: https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml/badge.svg?branch=v3

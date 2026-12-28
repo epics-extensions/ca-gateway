@@ -1,25 +1,39 @@
-EPICS Channel Access Gateway
-============================
+EPICS Channel Access Gateway v3
+===============================
 
 The Channel Access Gateway is a Channel Access server and client in one program.
 Clients on one network connect to the gateway as if it were an IOC;
 the gateway connects, once per PV, to the IOCs on another network and shares that connection among all its clients.
 On the way it decides which PV names are visible, renames PVs, enforces access security and logs writes.
 
-This documentation describes the gateway built on EPICS Base's own Channel Access server, ``rsrv``.
+**This documentation applies to version 3**,
+which is built on EPICS Base's own Channel Access server, ``rsrv``.
 It replaces the |v2| (versions 1 and 2, based on the Portable Channel Access Server), which is configured differently.
 Users of the |v2| should start with :doc:`how-to/migrate-from-v2`.
 
 .. warning::
 
-   This gateway is under development.
+   Version 3 is under development and has not been released yet.
    Its configuration format and commands may still change.
+
+Links
+-----
+
+* `Source Code <https://github.com/epics-extensions/ca-gateway/tree/v3>`_ -
+  the ``v3`` branch
+* `Issue Tracker <https://github.com/epics-extensions/ca-gateway/issues>`_ -
+  when things don't work (please mention the version)
+* `Releases <https://github.com/epics-extensions/ca-gateway/releases>`_ -
+  no version 3 yet
+* `Classic Gateway <https://github.com/epics-extensions/ca-gateway/tree/master>`_ -
+  versions 1 and 2, on the ``master`` branch
+* `EPICS <https://epics-controls.org>`_ -
+  the control system toolkit the gateway belongs to
 
 How this documentation is organized
 -----------------------------------
 
-The documentation follows the `Diátaxis <https://diataxis.fr/>`_ framework:
-four parts, each written for a different need.
+The documentation has four parts, each written for a different need. [#diataxis]_
 
 :doc:`tutorials/index`
    Lessons that take you through setting up a working gateway, step by step.
@@ -44,3 +58,5 @@ four parts, each written for a different need.
    how-to/index
    reference/index
    explanation/index
+
+.. [#diataxis] This structure follows the `Diátaxis <https://diataxis.fr/>`_ framework.
