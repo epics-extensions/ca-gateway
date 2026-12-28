@@ -1,4 +1,4 @@
-<a target="_blank" href="https://github.com/ralphlange/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Areimplement-using-rsrv">![GitHub Actions status][badge.gha]</a>
+<a target="_blank" href="https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Av3">![GitHub Actions status][badge.gha]</a>
 
 
 # Channel Access PV Gateway (rsrv-based rewrite)
@@ -33,16 +33,16 @@ and find PVs on several networks, each through its own Gateway Client.
 
 ## Documentation
 
-The documentation is published, for the time being, at
-**<https://ralphlange.github.io/ca-gateway/>**.
+The documentation is published at
+**<https://epics-extensions.github.io/ca-gateway/>**.
 Its sources are in [`documentation/`](documentation/).
 
-- [Your first gateway](https://ralphlange.github.io/ca-gateway/tutorials/first-gateway.html)
+- [Your first gateway](https://epics-extensions.github.io/ca-gateway/tutorials/first-gateway.html)
   is a tutorial to start with.
-- [Build and install](https://ralphlange.github.io/ca-gateway/how-to/build-and-install.html)
+- [Build and install](https://epics-extensions.github.io/ca-gateway/how-to/build-and-install.html)
   lists the requirements and the build steps.
-- [Migrate from the classic Gateway](https://ralphlange.github.io/ca-gateway/how-to/migrate-from-v2.html)
-  and the [comparison with the classic Gateway](https://ralphlange.github.io/ca-gateway/reference/v2-comparison.html)
+- [Migrate from the classic Gateway](https://epics-extensions.github.io/ca-gateway/how-to/migrate-from-v2.html)
+  and the [comparison with the classic Gateway](https://epics-extensions.github.io/ca-gateway/reference/v2-comparison.html)
   cover what changes for an existing installation.
 
 ## Dependencies
@@ -58,8 +58,8 @@ The PCAS module is not needed.
 ## Continuous Integration
 
 The CI jobs for this branch run on
-[GitHub Actions](https://github.com/ralphlange/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Areimplement-using-rsrv),
+[GitHub Actions](https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml?query=branch%3Av3),
 building against Base 3.15 and 7.0 and running the test suite in `testTop/`.
 
 <!-- Links -->
-[badge.gha]: https://github.com/ralphlange/ca-gateway/actions/workflows/ci-scripts-build.yml/badge.svg?branch=reimplement-using-rsrv
+[badge.gha]: https://github.com/epics-extensions/ca-gateway/actions/workflows/ci-scripts-build.yml/badge.svg?branch=v3

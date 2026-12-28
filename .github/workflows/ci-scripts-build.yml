@@ -191,7 +191,7 @@ jobs:
       if: always()
 
   # Documentation (Sphinx, documentation/): HTML site, kept as a tar artifact, and deployed to
-  # GitHub Pages on pushes to the default branch or to reimplement-using-rsrv.
+  # GitHub Pages on pushes to v3.
   # (Needs Settings -> Pages -> Source "GitHub Actions", and the github-pages environment
   # allowing that branch.)
   # Test coverage, for releases (a pushed tag; paths-ignore doesn't apply to tags) and on
@@ -295,12 +295,12 @@ jobs:
       uses: actions/upload-pages-artifact@v5
       with:
         path: documentation/build/html
-      if: github.event_name == 'push' && (github.ref_name == github.event.repository.default_branch || github.ref_name == 'reimplement-using-rsrv')
+      if: github.event_name == 'push' && github.ref_name == 'v3'
 
   pages:
     name: Deploy to GitHub Pages
     needs: docs
-    if: github.event_name == 'push' && (github.ref_name == github.event.repository.default_branch || github.ref_name == 'reimplement-using-rsrv')
+    if: github.event_name == 'push' && github.ref_name == 'v3'
     runs-on: ubuntu-26.04
     permissions:
       pages: write
