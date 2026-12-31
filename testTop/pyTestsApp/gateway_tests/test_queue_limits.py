@@ -148,6 +148,7 @@ def paused_subscriber() -> Generator[Tuple[Subscriber, int, int, int, int], None
         sub_b = client.subscribe(sid_b)
         assert sorted(subid for subid, _ in client.events(2)) == sorted([sub_a, sub_b])
         client.send(CA_PROTO_EVENTS_OFF)
+        client.read(sid_a)  # answered after it: no update of the following puts gets through
         yield client, sub_a, sub_b, chan_a, chan_b
 
 
