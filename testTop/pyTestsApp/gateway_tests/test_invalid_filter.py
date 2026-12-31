@@ -10,6 +10,7 @@ searches for the name any more (the classic Gateway kept trying).
 """
 
 import contextlib
+import re
 import tempfile
 import time
 
@@ -57,8 +58,11 @@ def refusals(ioc) -> int:
     ioc.stdin.write(b"echo " + mark + b"\n")
     ioc.stdin.flush()
     deadline = time.monotonic() + 5.0
-    # The command's own output, not the console's echo of the command.
-    while not any(line.strip() == mark for line in list(ioc.output)):
+    # The command's own output, not the console's echo of the command. An IOC without readline
+    # (as in CI) echoes nothing, and its prompt (coloured in newer versions), without a
+    # newline, comes before the output.
+    answer = re.compile(rb"^(\x1b\[[0-9;]*m|epics> |\s)*" + mark + rb"\s*$")
+    while not any(answer.match(line) for line in list(ioc.output)):
         assert time.monotonic() < deadline, "the IOC's console doesn't answer"
         time.sleep(0.05)
     return sum(b"dbChannelCreate" in line for line in list(ioc.output))

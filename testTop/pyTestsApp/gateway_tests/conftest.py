@@ -686,6 +686,27 @@ class PyepicsCallback(Protocol):
         ...
 
 
+def _monitored_pv(
+    pvname: str, callback: Optional[PyepicsCallback], **kwargs
+) -> epics.PV:
+    """
+    A connected PV. With a callback, also waits for it to get the monitor's initial update:
+    otherwise a put right afterwards may come first, and there is one update less.
+    """
+    pv = epics.PV(pvname, **kwargs)
+    if callback is None:
+        pv.wait_for_connection()
+        return pv
+    initial_update = threading.Event()
+    pv.add_callback(callback)
+    # Callbacks are called in the order they were added.
+    index = pv.add_callback(lambda **_: initial_update.set())
+    pv.wait_for_connection()
+    initial_update.wait(timeout=5.0)
+    pv.remove_callback(index)
+    return pv
+
+
 def get_pv_pair(
     pvname: str,
     *,
@@ -726,15 +747,8 @@ def get_pv_pair(
     gateway_pv : epics.PV
         The gateway PV.
     """
-    ioc_pv = epics.PV(ioc_prefix + pvname, **kwargs)
-    if ioc_callback is not None:
-        ioc_pv.add_callback(ioc_callback)
-    ioc_pv.wait_for_connection()
-
-    gateway_pv = epics.PV(gateway_prefix + pvname, **kwargs)
-    if gateway_callback is not None:
-        gateway_pv.add_callback(gateway_callback)
-    gateway_pv.wait_for_connection()
+    ioc_pv = _monitored_pv(ioc_prefix + pvname, ioc_callback, **kwargs)
+    gateway_pv = _monitored_pv(gateway_prefix + pvname, gateway_callback, **kwargs)
     return (ioc_pv, gateway_pv)
 
 
