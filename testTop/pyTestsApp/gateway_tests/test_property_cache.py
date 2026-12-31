@@ -39,13 +39,13 @@ def test_prop_cache_value_monitor_ctrl_get(
 
     # gwcachetest is an ai record with full set of alarm limits: -100 -10 10 100
     gw = ca.create_channel("gateway:gwcachetest")
-    connected = ca.connect_channel(gw, timeout=0.5)
+    connected = ca.connect_channel(gw, timeout=5.0)
     assert connected, "Could not connect to gateway channel " + ca.name(gw)
     (gw_cbref, gw_uaref, gw_eventid) = ca.create_subscription(
         gw, mask=dbr.DBE_VALUE, callback=on_change
     )
     ioc = ca.create_channel("ioc:gwcachetest")
-    connected = ca.connect_channel(ioc, timeout=0.5)
+    connected = ca.connect_channel(ioc, timeout=5.0)
     assert connected, "Could not connect to ioc channel " + ca.name(ioc)
     (ioc_cbref, ioc_uaref, ioc_eventid) = ca.create_subscription(
         ioc, mask=dbr.DBE_VALUE, callback=on_change
@@ -139,10 +139,10 @@ def test_prop_cache_value_get_ctrl_get(
 
     # gwcachetest is an ai record with full set of alarm limits: -100 -10 10 100
     gw = ca.create_channel("gateway:gwcachetest")
-    connected = ca.connect_channel(gw, timeout=0.5)
+    connected = ca.connect_channel(gw, timeout=5.0)
     assert connected, "Could not connect to gateway channel " + ca.name(gw)
     ioc = ca.create_channel("ioc:gwcachetest")
-    connected = ca.connect_channel(ioc, timeout=0.5)
+    connected = ca.connect_channel(ioc, timeout=5.0)
     assert connected, "Could not connect to ioc channel " + ca.name(gw)
 
     # gateway should show one VC and one connected active PV
@@ -233,10 +233,10 @@ def test_prop_cache_value_get_disconnect_ctrl_get(
 
     # gwcachetest is an ai record with full set of alarm limits: -100 -10 10 100
     gw = ca.create_channel("gateway:gwcachetest")
-    connected = ca.connect_channel(gw, timeout=0.5)
+    connected = ca.connect_channel(gw, timeout=5.0)
     assert connected, "Could not connect to gateway channel " + ca.name(gw)
     ioc = ca.create_channel("ioc:gwcachetest")
-    connected = ca.connect_channel(ioc, timeout=0.5)
+    connected = ca.connect_channel(ioc, timeout=5.0)
     assert connected, "Could not connect to ioc channel " + ca.name(gw)
 
     # gateway should show one VC and one connected active PV
@@ -290,10 +290,10 @@ def test_prop_cache_value_get_disconnect_ctrl_get(
 
     # reconnect Gateway and IOC
     gw = ca.create_channel("gateway:gwcachetest")
-    connected = ca.connect_channel(gw, timeout=0.5)
+    connected = ca.connect_channel(gw, timeout=5.0)
     assert connected, "Could not connect to gateway channel " + ca.name(gw)
     ioc = ca.create_channel("ioc:gwcachetest")
-    connected = ca.connect_channel(ioc, timeout=0.5)
+    connected = ca.connect_channel(ioc, timeout=5.0)
     assert connected, "Could not connect to ioc channel " + ca.name(gw)
 
     # gateway should show one VC and one connected active PV

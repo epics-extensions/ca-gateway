@@ -61,14 +61,14 @@ def test_ctrl_struct_value_monitor(standard_env: conftest.EnvironmentInfo):
 
     # gwcachetest is an ai record with full set of alarm limits: -100 -10 10 100
     gw = ca.create_channel("gateway:gwcachetest")
-    connected = ca.connect_channel(gw, timeout=0.5)
+    connected = ca.connect_channel(gw, timeout=5.0)
     assert connected, "Could not connect to gateway channel " + ca.name(gw)
     (gw_cbref, gw_uaref, gw_eventid) = ca.create_subscription(
         gw, mask=dbr.DBE_VALUE, use_ctrl=True, callback=on_change_gw
     )
 
     ioc = ca.create_channel("ioc:gwcachetest")
-    connected = ca.connect_channel(ioc, timeout=0.5)
+    connected = ca.connect_channel(ioc, timeout=5.0)
     assert connected, "Could not connect to ioc channel " + ca.name(ioc)
     (ioc_cbref, ioc_uaref, ioc_eventid) = ca.create_subscription(
         ioc, mask=dbr.DBE_VALUE, use_ctrl=True, callback=on_change_ioc

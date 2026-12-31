@@ -786,30 +786,26 @@ class GatewayStats:
 @epics.ca.withInitialContext
 def get_prop_support(*, reset_pyepics: bool = True):
     """Is DBE_PROPERTY supported?"""
-    events_received_ioc = 0
-    def on_change_ioc(**_):
-        nonlocal events_received_ioc
-        events_received_ioc += 1
+    updated = threading.Event()
 
     with file_test_environment(
         access=config.default_access,
         pvlist=config.default_pvlist,
         db_file=config.test_ioc_db,
     ):
-        passive0 = epics.PV("ioc:passive0", auto_monitor=epics.dbr.DBE_PROPERTY)
-        if not passive0.wait_for_connection():
+        passive0 = _monitored_pv(
+            "ioc:passive0", lambda **_: updated.set(), auto_monitor=epics.dbr.DBE_PROPERTY
+        )
+        if not passive0.connected:
             raise RuntimeError(
                 "Unable to check for DBE_PROPERTY support; failed to connect to "
                 "test PV."
             )
-        passive0.add_callback(on_change_ioc)
-        passive0.get()
+        updated.clear()  # the initial update
 
         passive0_high = epics.PV("ioc:passive0.HIGH", auto_monitor=None)
         passive0_high.put(18.0, wait=True)
-        time.sleep(0.2)
-
-    return events_received_ioc == 2
+        return updated.wait(timeout=5.0)
 
 
 @pytest.fixture(scope="session")
