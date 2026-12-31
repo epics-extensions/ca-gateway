@@ -1,11 +1,128 @@
 CA Gateway Release Notes
 ========================
 
-## 2.1.4 (not released yet)
-[View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...master)
+## 3.0.0~a1 (not released yet)
 
+First alpha version of a new implementation of the Gateway.
+It is meant for testing, not for production:
+the configuration format and the commands may still change.
+Please report your findings in the
+[issue tracker](https://github.com/epics-extensions/ca-gateway/issues).
+
+The [documentation](https://epics-extensions.github.io/ca-gateway/)
+describes everything mentioned here.
+
+### What's new
+
+* The Gateway is built on `rsrv`, the Channel Access server of EPICS Base
+  that every IOC uses. It needs neither PCAS nor GDD.
+* Configuration in a JSON file, in the format of the pvAccess gateway of p4p,
+  or by commands on the Gateway's shell, an EPICS `iocsh`
+* One Gateway can serve several networks: any number of servers, each with
+  its own interfaces, port, routes and statistics PVs, and any number of
+  clients, each with its own address list
+* Routes can be changed while the Gateway runs; `gateAsTest` shows
+  the route and the access a client gets for a PV
+* Reads are forwarded to the IOC by default, so they are always up to date;
+  `getcache` answers them from the cache
+* A client that doesn't read its data no longer delays other clients:
+  each has its own, bounded queue
+* Upstream subscriptions exist only as long as clients need them
+* `gateway-v2` runs the new Gateway with the command line, environment and
+  pvlist of version 2, or converts them once
+
+### Incompatible changes
+
+* The Gateway has no command line options: its only argument is
+  an optional startup script. Use `gateway-v2`, or convert your setup:
+  see the
+  [migration guide](https://epics-extensions.github.io/ca-gateway/how-to/migrate-from-v2.html).
+* The pvlist file follows the interpretation of p4p: regular expressions are
+  always PCRE2, a matching `DENY` always wins (there is no
+  `EVALUATION ORDER DENY, ALLOW`), and the default access security level
+  is 0 (it was 1)
+* No daemon mode: use procServ or systemd (or `gateway-v2 -server`)
+* Not implemented: the control PVs (`commandFlag`, `quitFlag`, ...: use the
+  shell), the `heartbeat` PV, and the statistics PVs `loopRate`, `cpuFract`,
+  `load` and `serverEventRate`
+
+### Issues of version 2 that don't occur in version 3
+
+* Undefined time stamps when reading without a subscription (#35)
+* Enum strings and other properties not updated in the cache (#58)
+* Endless connection attempts for a name with a malformed channel filter (#70)
+
+### Known limitations
+
+* Clients monitoring the same PV name with a `dbnd` or `dec` channel filter,
+  but with different event masks, can lose updates; with `getcache` or put
+  logging, so can a single client with a mask other than value and alarm
+* A `DENY` route for a record's name doesn't cover its fields and channel
+  filters, unless the pattern does (this is not new, but easily overlooked)
+
+### Requirements
+
+* EPICS Base 3.15 or 7.0, PCRE2;
+  optionally caPutLog 4.1 or later (only its header files)
+* Tested on Linux only
+
+## 2.2.0 (3 Dec 2026)
+[View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...R2-2-0-0)
+
+### Incompatible changes
+
+* PCRE support moved from the unmaintained legacy PCRE library to PCRE2
+  (#54, #66). The build option `USE_PCRE` is replaced by `USE_PCRE2`,
+  and the Gateway links against `libpcre2-8`.
+* The `-uid`/`-gid` options now abort the start-up if the user or group id
+  cannot be set (previously, failures were silently ignored).
+
+### Bug fixes
+
+* Fix a use-after-free crash when a client disconnects while its
+  put-callback is still pending upstream (#71)
+* Fix `-uid`/`-gid`: the group id was not changed when `-uid` came first
+  on the command line, leaving the Gateway running with group root.
+  Supplementary groups are now dropped as well.
+* Check the array size of incoming data, to avoid crashes caused by servers
+  sending badly formatted arrays (#47)
+* Fix handling of DBR_CTRL_xxx requests for channels with an empty array value
+* Fix logging of array values in the put log (#60)
+* Fix put logging with caPutLog 4.0/4.1 built against EPICS 7: the
+  Gateway used a smaller log data structure than the caPutLog library,
+  which then read beyond its end (see caPutLog issue #44)
+* Initialize the access security level (ASL) to its default of 1, to avoid
+  randomized access rights
+* Fix a buffer overrun and string handling issues in access security setup
+  and environment handling
 * Fix some compiler warnings
-* Ensure that ASL defaults to 1
+
+### New features
+
+* Add `-caputlogjson` option for put logging in caPutLog's JSON format,
+  which also logs array values (#46). Requires caPutLog >= 4.0 built
+  against EPICS 7.
+* Add `-no_scripts` option to disable creation of the `gateway.killer` and
+  `gateway.restart` files (#34)
+
+### Improvements
+
+* Use the largest possible gpHash table size for the PV lists, improving
+  name lookup performance on Gateways with many PVs (#38)
+* For array callbacks, only zero-fill the unused part of the array,
+  improving performance for large arrays (#39)
+* Support caPutLog R4.1 (API change) and fix caPutLog includes on Base 3.x
+* Windows: require Windows 7 as minimal version, improve build settings
+* More detailed debug messages (PV names in debug output, `dumpdd` diagnostics)
+* Documentation: `-sip` takes a list of IP addresses
+
+### Testing and CI
+
+* New pytest-based test suite (by Ken Lauer), including regression tests
+  for #71, undefined enum timestamps and the `-uid`/`-gid` options
+* Tests detect Gateway crashes
+* CI: updated ci-scripts and GitHub Actions jobs, added a job building
+  the Gateway with AddressSanitizer
 
 ## 2.1.3 (15 Dec 2021)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-2-0...R2-1-3-0)
