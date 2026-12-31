@@ -13,7 +13,7 @@ Users of the |v2| should start with :doc:`how-to/migrate-from-v2`.
 
 .. warning::
 
-   Version 3 is under development and has not been released yet.
+   Version 3 is an alpha version, for testing, not for production use.
    Its configuration format and commands may still change.
 
 Links
@@ -24,7 +24,7 @@ Links
 * `Issue Tracker <https://github.com/epics-extensions/ca-gateway/issues>`_ -
   when things don't work (please mention the version)
 * `Releases <https://github.com/epics-extensions/ca-gateway/releases>`_ -
-  no version 3 yet
+  the latest of version 3 is `3.0.0~a1 <https://github.com/epics-extensions/ca-gateway/releases/tag/v3.0.0-a1>`_, an alpha version
 * `Classic Gateway <https://github.com/epics-extensions/ca-gateway/tree/master>`_ -
   versions 1 and 2, on the ``master`` branch
 * `EPICS <https://epics-controls.org>`_ -

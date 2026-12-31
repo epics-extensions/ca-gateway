@@ -12,7 +12,7 @@ Version 3 is a rewrite based on `rsrv`,
 the Channel Access server of EPICS Base.
 
 > [!WARNING]
-> Version 3 is under development and has not been released yet.
+> Version 3 is an alpha version, for testing.
 > It is not ready for production use:
 > its configuration format and commands may still change.
 > Feedback from testing is very welcome.
@@ -24,7 +24,7 @@ the Channel Access server of EPICS Base.
 - [Issue Tracker](https://github.com/epics-extensions/ca-gateway/issues) -
   when things don't work (please mention the version)
 - [Releases](https://github.com/epics-extensions/ca-gateway/releases) -
-  no version 3 yet
+  the latest of version 3 is [3.0.0~a1](https://github.com/epics-extensions/ca-gateway/releases/tag/v3.0.0-a1), an alpha version
 - [Classic Gateway](https://github.com/epics-extensions/ca-gateway/tree/master) -
   versions 1 and 2, on the `master` branch
 

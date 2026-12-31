@@ -1,7 +1,7 @@
 CA Gateway Release Notes
 ========================
 
-## 3.0.0~a1 (not released yet)
+## 3.0.0~a1 (1 Jan 2027)
 
 First alpha version of a new implementation of the Gateway.
 It is meant for testing, not for production:
@@ -17,7 +17,7 @@ describes everything mentioned here.
 * The Gateway is built on `rsrv`, the Channel Access server of EPICS Base
   that every IOC uses. It needs neither PCAS nor GDD.
 * Configuration in a JSON file, in the format of the pvAccess gateway of p4p,
-  or by commands on the Gateway's shell, an EPICS `iocsh`
+  or by commands on the Gateway's console, an EPICS `iocsh`
 * One Gateway can serve several networks: any number of servers, each with
   its own interfaces, port, routes and statistics PVs, and any number of
   clients, each with its own address list
@@ -27,9 +27,9 @@ describes everything mentioned here.
   `getcache` answers them from the cache
 * A client that doesn't read its data no longer delays other clients:
   each has its own, bounded queue
-* Upstream subscriptions exist only as long as clients need them
-* `gateway-v2` runs the new Gateway with the command line, environment and
-  pvlist of version 2, or converts them once
+* `gateway-v2` (wrapper) runs the new Gateway with the command line,
+  environment and pvlist of version 2, or converts them once.
+  If version 2 was built with PCRE, use its option `--pcre`.
 
 ### Incompatible changes
 
@@ -43,7 +43,7 @@ describes everything mentioned here.
   is 0 (it was 1)
 * No daemon mode: use procServ or systemd (or `gateway-v2 -server`)
 * Not implemented: the control PVs (`commandFlag`, `quitFlag`, ...: use the
-  shell), the `heartbeat` PV, and the statistics PVs `loopRate`, `cpuFract`,
+  console), the `heartbeat` PV, and the statistics PVs `loopRate`, `cpuFract`,
   `load` and `serverEventRate`
 
 ### Issues of version 2 that don't occur in version 3
