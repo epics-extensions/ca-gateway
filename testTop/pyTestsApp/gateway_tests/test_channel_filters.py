@@ -99,11 +99,12 @@ def put(chid, value: float):
 
 def updates(port: int, masks: Tuple[int, ...]) -> List[List[float]]:
     """What clients with these masks get for changes beyond and within the deadband."""
+    chid = ca.create_channel("ioc:flt:ai")
+    assert ca.connect_channel(chid, timeout=10.0)  # the server is up
     monitors = [Monitor(port, DBND_NAME, mask) for mask in masks]
     try:
         for monitor in monitors:
             monitor.values()  # the initial update
-        chid = ca.create_channel("ioc:flt:ai")
         for value in (10.0, 12.0, 20.0, 30.0, 0.0):
             put(chid, value)
         return [monitor.values() for monitor in monitors]

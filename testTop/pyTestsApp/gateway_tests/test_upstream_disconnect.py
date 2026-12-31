@@ -187,9 +187,14 @@ def test_inactive_channels_are_removed():
         time.sleep(2.0)
         assert stat("pvtotal") == 1, "removed before the inactive timeout"
         assert wait_for(lambda: stat("pvtotal") == 0, 5.0), "inactive channel not removed"
-        # Claiming it again creates it anew.
-        assert conftest.pyepics_caget("dc:val", form="native")["value"] == 42
+        # Claiming it again creates it anew. (Kept open: connecting for the statistic right after
+        # the client's last channel was cleared takes libca up to 10 s now and then, also with an
+        # IOC, longer than the inactive timeout.)
+        chid = epics.ca.create_channel("dc:val")
+        assert epics.ca.connect_channel(chid, timeout=10.0)
+        assert epics.ca.get(chid, timeout=5.0) == 42
         assert stat("pvtotal") == 1
+        epics.ca.clear_channel(chid)
 
 
 def test_inactive_timeout_zero_keeps_channels():

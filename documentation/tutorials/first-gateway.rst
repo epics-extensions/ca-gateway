@@ -72,6 +72,7 @@ a counter that counts up once a second, and a temperature set point:
        field(DRVL, "10")
        field(DRVH, "30")
        field(VAL,  "21")
+       field(PINI, "YES")
    }
 
 Start the IOC in the first terminal:
