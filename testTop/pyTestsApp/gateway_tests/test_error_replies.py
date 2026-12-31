@@ -163,6 +163,8 @@ def assert_circuit_up(client: RawCaClient, sid: int):
         ("gateway:passive0", "gateway:passive0"),
         # '%' must not reach a format string
         ("fmt:%s%s%s%n%n", "fmt:_s_s_s_n_n"),
+        # longer than rsrv's buffer for the whole message
+        ("fmt:" + "x" * 1000, "fmt:" + "x" * 251),
     ],
 )
 def test_bad_request_type_gets_error_reply(name: str, reported: str):

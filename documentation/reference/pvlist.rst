@@ -100,6 +100,58 @@ An empty pvlist file counts as no pvlist.
 Routes are evaluated on each request, so changes apply at once to new searches and new channels.
 Existing channels are not affected.
 
+.. _ref-pvlist-fields:
+
+Fields and channel filters
+--------------------------
+
+A client can ask for a field of a record (``SR:current.EGU``),
+and add a channel filter (``SR:image.{"arr":{"s":0,"e":99}}``).
+To the gateway, both are simply part of the PV name:
+
+* Patterns are matched against the whole name, including the field and the filter.
+  A pattern for the record's name alone doesn't match them.
+* The whole name, or the ``ALIAS`` target, is passed to the IOC, which does the filtering.
+* Each spelling of a name is a PV of its own, with its own connection to the IOC.
+
+.. warning::
+
+   A ``DENY`` route for a record's name alone doesn't hide the record.
+   With
+
+   .. code-block:: text
+
+      .*                    ALLOW
+      SR:secret             DENY
+
+   clients still get the same value as ``SR:secret.VAL`` or ``SR:secret.{}``.
+   Let the pattern match these names too:
+
+   .. code-block:: text
+
+      SR:secret(?:\..*)?     DENY
+
+The same holds for ``ALLOW`` routes that assign an access security group:
+a more general route may apply to the record's other names, with another group.
+To rename a record with all its fields and filters, pass them on:
+
+.. code-block:: text
+
+   ID1:gap(\..*)?         ALIAS   BL1:ID:gap\1
+
+**Known limitation:**
+filters that depend on earlier updates, such as ``dbnd`` (deadband) and ``dec`` (decimation),
+can lose updates if clients monitor the same name with different event masks.
+The IOC keeps the filter's state for each channel,
+and these clients share the gateway's channel:
+an update sent for one mask counts as sent for the others.
+In the worst case, a client gets no updates after the first.
+With ``getcache``, and for channels created while put logging is configured,
+the gateway itself monitors the PV for value and alarm changes,
+so then a single client using any other mask is affected.
+Clients monitoring value and alarm changes (``DBE_VALUE | DBE_ALARM``), the default of most, are not affected
+as long as no client uses another mask.
+
 Example
 -------
 

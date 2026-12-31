@@ -894,11 +894,22 @@ static void gate_append_value(std::string& out, const VALUE& v, int canonical, l
     }
 }
 
-// Formats `pld` (traditional or JSON, depending on `sink`) and sends it to every configured
+// One put, kept from gate_trap_write_cb()'s call before the write to the one after it: a LOGDATA
+// plus what it has no room for.
+struct PutLogEntry {
+    LOGDATA data;
+    // LOGDATA::pv_name (unused) has 61 characters, too few for a name with a channel filter.
+    std::string pvName;
+    // Whether an old value was cached at all (see gate_send_put_log_file()'s "old=?").
+    bool hasOldValue = false;
+};
+
+// Formats `entry` (traditional or JSON, depending on `sink`) and sends it to every configured
 // destination of that sink. `canonical` is the portable G_S_DBF_* type both
 // old_value/new_value.value are stored as; `asArray` brackets multi-element values (see
 // gate_append_value()).
-static void gate_send_put_log(PutLogSink& sink, bool json, const LOGDATA& pld, int canonical, bool asArray) {
+static void gate_send_put_log(PutLogSink& sink, bool json, const PutLogEntry& entry, int canonical, bool asArray) {
+    const LOGDATA& pld = entry.data;
     std::string msg;
     if (json) {
         char datebuf[16], timebuf[16];
@@ -914,7 +925,7 @@ static void gate_send_put_log(PutLogSink& sink, bool json, const LOGDATA& pld, i
         msg += ",\"user\":";
         gate_append_json_string(msg, pld.userid);
         msg += ",\"pv\":";
-        gate_append_json_string(msg, pld.pv_name);
+        gate_append_json_string(msg, entry.pvName.c_str());
         msg += ",\"new\":";
         gate_append_value(msg, pld.new_value.value, canonical, pld.new_log_size, asArray, ValueStyle::Json);
         msg += ",\"old\":";
@@ -931,7 +942,7 @@ static void gate_send_put_log(PutLogSink& sink, bool json, const LOGDATA& pld, i
         msg += ' ';
         msg += pld.userid;
         msg += ' ';
-        msg += pld.pv_name;
+        msg += entry.pvName;
         msg += " new=";
         gate_append_value(msg, pld.new_value.value, canonical, pld.new_log_size, asArray, ValueStyle::Traditional, true);
         msg += " old=";
@@ -956,7 +967,8 @@ static void gate_send_put_log(PutLogSink& sink, bool json, const LOGDATA& pld, i
 // master:src/gateResources.cc's timeStamp()), values unquoted even for strings (matching its
 // VALUE_to_string()), "old=?" when no old value was available at all (matching its own
 // "acOldVal[0]='?'" fallback when old_value was NULL) rather than a zeroed value.
-static void gate_send_put_log_file(const LOGDATA& pld, bool hasOldValue, int canonical, bool asArray) {
+static void gate_send_put_log_file(const PutLogEntry& entry, int canonical, bool asArray) {
+    const LOGDATA& pld = entry.data;
     char timebuf[32];
     epicsTimeToStrftime(timebuf, sizeof(timebuf), "%b %d %H:%M:%S", &pld.new_value.time);
 
@@ -966,11 +978,11 @@ static void gate_send_put_log_file(const LOGDATA& pld, bool hasOldValue, int can
     msg += '@';
     msg += pld.hostid;
     msg += ' ';
-    msg += pld.pv_name;
+    msg += entry.pvName;
     msg += ' ';
     gate_append_value(msg, pld.new_value.value, canonical, pld.new_log_size, asArray, ValueStyle::Traditional);
     msg += " old=";
-    if (hasOldValue)
+    if (entry.hasOldValue)
         gate_append_value(msg, pld.old_value, canonical, pld.old_log_size, asArray, ValueStyle::Traditional);
     else
         msg += '?';
@@ -983,13 +995,6 @@ static void gate_send_put_log_file(const LOGDATA& pld, bool hasOldValue, int can
     }
 }
 
-// Carries a LOGDATA plus the extra bit gate_trap_write_cb() needs across its before/after
-// calls that LOGDATA itself has no field for: whether a real "old" value was actually cached
-// (vs. just zero-initialized -- see gate_send_put_log_file()'s "old=?" convention).
-struct PutLogEntry {
-    LOGDATA data;
-    bool hasOldValue = false;
-};
 
 // The asTrapWriteListener registered once (lazily) by gateLoadPutLogText/gateLoadPutLogJson/
 // gateLoadPutLogFile. Called twice per trapped write (real, unmodified asLib/rsrv machinery --
@@ -1016,7 +1021,7 @@ static void gate_trap_write_cb(asTrapWriteMessage* pmessage, int after) {
 
         epicsSnprintf(pld->userid, MAX_USERID_SIZE, "%s", pmessage->userid ? pmessage->userid : "");
         epicsSnprintf(pld->hostid, MAX_HOSTID_SIZE, "%s", pmessage->hostid ? pmessage->hostid : "");
-        epicsSnprintf(pld->pv_name, PVNAME_STRINGSZ, "%s", dbch->name ? dbch->name : "");
+        entry->pvName = dbch->name ? dbch->name : "";
         pld->type = (short)realDbf;
         // Bracket multi-element values based on the channel's own dimensionality (NELM > 1),
         // not this event's current count, matching the old Gateway's gdd_to_log_string()
@@ -1074,11 +1079,11 @@ static void gate_trap_write_cb(asTrapWriteMessage* pmessage, int after) {
     // Without an old value, there's nothing to be unchanged from.
     bool unchanged = entry->hasOldValue && gate_putlog_values_equal(*pld, canonical);
     if (wantText && !(textConfig == caPutLogOnChange && unchanged))
-        gate_send_put_log(g_textSink, false, *pld, canonical, pld->is_array);
+        gate_send_put_log(g_textSink, false, *entry, canonical, pld->is_array);
     if (wantJson && !(jsonConfig == caPutLogOnChange && unchanged))
-        gate_send_put_log(g_jsonSink, true, *pld, canonical, pld->is_array);
+        gate_send_put_log(g_jsonSink, true, *entry, canonical, pld->is_array);
     if (wantFile)
-        gate_send_put_log_file(*pld, entry->hasOldValue, canonical, pld->is_array);
+        gate_send_put_log_file(*entry, canonical, pld->is_array);
 }
 #endif // WITH_CAPUTLOG
 

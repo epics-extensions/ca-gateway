@@ -18,8 +18,10 @@ dbServer *rsrv_psrv = NULL;
 struct dbChannelGate {
     struct dbChannel chan;
     void* gateHandle;
-    char name[64];
-    char recordName[64]; /* name without '%', for RECORD_NAME() in camessage.c */
+    const char *name; /* as requested, in full; allocated with the struct */
+    /* name without '%', for RECORD_NAME() in camessage.c. Cut if long (a name with a channel
+     * filter can be): rsrv's error replies have a buffer of 512 bytes for the whole message. */
+    char recordName[256];
 };
 
 int dbRegisterServer(dbServer *psrv) {
@@ -134,13 +136,18 @@ struct dbChannel * dbChannel_create(const char *name) {
         gate_delete_channel(gh);
         return NULL;
     }
-    struct dbChannelGate *gchan = (struct dbChannelGate *)calloc(1, sizeof(struct dbChannelGate));
+    size_t nameSize = strlen(name) + 1;
+    struct dbChannelGate *gchan = (struct dbChannelGate *)calloc(1, sizeof(struct dbChannelGate) + nameSize);
+    if (!gchan) {
+        gate_delete_channel(gh);
+        return NULL;
+    }
     gchan->gateHandle = gh;
-    strncpy(gchan->name, name, sizeof(gchan->name)-1);
+    gchan->name = (const char *)memcpy(gchan + 1, name, nameSize);
     gchan->chan.name = gchan->name;
     {
         size_t i;
-        for (i = 0; gchan->name[i]; i++)
+        for (i = 0; gchan->name[i] && i < sizeof(gchan->recordName) - 1; i++)
             gchan->recordName[i] = gchan->name[i] == '%' ? '_' : gchan->name[i];
     }
     gate_fill_addr(&gchan->chan.addr, gh);

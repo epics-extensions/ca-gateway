@@ -30,6 +30,15 @@ Allow only the names you want to show, and deny exceptions:
 A name that no ``ALLOW`` route matches is hidden;
 a name that any ``DENY`` route matches is hidden too.
 
+Patterns must match the whole name the client asks for, including a field or a channel filter.
+To hide a single record, also deny these, or clients can still read it as ``SR:secret.VAL``:
+
+.. code-block:: text
+
+   SR:secret(?:\..*)?     DENY
+
+See :ref:`ref-pvlist-fields`.
+
 Hide PVs from some hosts only
 -----------------------------
 
@@ -50,7 +59,8 @@ No PV of the gateway can then be written, whatever the access security file says
 Allow writes for some users and hosts
 -------------------------------------
 
-Assign the PVs to access security groups in the pvlist:
+Assign the PVs to access security groups in the pvlist
+(for a single record, with all its fields, as above):
 
 .. code-block:: text
 
