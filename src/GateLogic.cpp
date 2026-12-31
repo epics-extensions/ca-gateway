@@ -3,6 +3,7 @@
 #include "GateFormat.h"
 #include "GateQueue.h"
 #include "GateConfig.h"
+#include "gateVersion.h"
 #include <string>
 #include <cmath>
 #include <map>
@@ -3709,7 +3710,7 @@ void gate_load_put_log_file_cmd(const char* filename) {
     epicsTimeStamp now;
     epicsTimeGetCurrent(&now);
     epicsTimeToStrftime(timebuf, sizeof(timebuf), "%b %d %H:%M:%S", &now);
-    fprintf(fp, "%s CA Gateway (rsrv-based)\n", timebuf);
+    fprintf(fp, "%s CA Gateway " GATEWAY_VERSION_STRING "\n", timebuf);
     fprintf(fp, "Attempted Writes:\n");
     fflush(fp);
 

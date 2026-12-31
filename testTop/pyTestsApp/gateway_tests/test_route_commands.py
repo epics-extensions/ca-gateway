@@ -4,6 +4,7 @@ that wrong arguments are refused with a message, changing nothing. No IOC needed
 a startup script.
 """
 
+import re
 from typing import Dict, List, Optional
 
 import pytest
@@ -165,3 +166,11 @@ def test_put_log_refused(caputlog_supported: bool, command: str, message: str):
     out = console([command])
     assert message in out, out
     assert ": configured (" not in out and "put-log file configured" not in out, out
+
+
+def test_version():
+    """The start-up message and gateVersion name the version, always with three numbers."""
+    out = console(["gateVersion"])
+    banner = re.search(r"^CA Gateway (\d+\.\d+\.\d+\S*): configure, then gateStart$", out, re.M)
+    assert banner, out
+    assert re.search(rf"^CA Gateway {re.escape(banner.group(1))}, EPICS \S+", out, re.M), out

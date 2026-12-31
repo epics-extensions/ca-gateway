@@ -198,6 +198,10 @@ See :doc:`../how-to/log-puts` and :doc:`put-log-formats`.
 Reports
 -------
 
+``gateVersion``
+   Show the version of the gateway, and that of the EPICS Base it was built with.
+   The gateway also prints its version when it starts.
+
 ``gateRouteReport [<server>]``
    List all GW Servers, or one, with their interfaces, ports, GW Clients, how they answer reads, and routes.
 

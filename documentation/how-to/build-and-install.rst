@@ -49,7 +49,7 @@ Check that it runs
 .. code-block:: console
 
    $ bin/linux-x86_64/gateway
-   CA Gateway (rsrv-based): configure, then gateStart
+   CA Gateway 3.0.0~a1: configure, then gateStart
    epics> help gateLoadConfig
    epics> exit
 

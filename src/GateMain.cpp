@@ -1,8 +1,11 @@
 #include "gate_compat.h"
 #include "gate_db_interface.h"
+#include "gateVersion.h"
 #include <iocsh.h>
 #include <epicsExit.h>
 #include <epicsThread.h>
+#include <epicsStdio.h>
+#include <epicsVersion.h>
 #include <iostream>
 #include <cstdio>
 #include <cstdlib>
@@ -130,6 +133,12 @@ static const iocshFuncDef qlDef = GATE_IOCSH_FUNCDEF("gateSetQueueLimits", 3, ql
     "Bound each downstream client's delivery queue (0 = unlimited; policy: oldest|newest)");
 static void qlCall(const iocshArgBuf *a) { gate_set_queue_limits_cmd(a[0].ival, a[1].ival, a[2].sval); }
 
+static const iocshFuncDef vrDef = GATE_IOCSH_FUNCDEF("gateVersion", 0, NULL,
+    "Show the versions of the gateway and of the EPICS Base it was built with");
+static void vrCall(const iocshArgBuf *) {
+    printf("CA Gateway " GATEWAY_VERSION_STRING ", " EPICS_VERSION_STRING "\n");
+}
+
 static const iocshArg qrA0 = { "level", iocshArgInt };
 static const iocshArg * const qrAs[] = { &qrA0 };
 static const iocshFuncDef qrDef = GATE_IOCSH_FUNCDEF("gateQueueReport", 1, qrAs,
@@ -200,6 +209,7 @@ void gateIocRegister(void) {
     iocshRegister(&pfDef, pfCall);
     iocshRegister(&qlDef, qlCall);
     iocshRegister(&qrDef, qrCall);
+    iocshRegister(&vrDef, vrCall);
     iocshRegister(&udDef, udCall);
     iocshRegister(&dtDef, dtCall);
     iocshRegister(&itDef, itCall);
@@ -293,7 +303,7 @@ int main(int argc, char *argv[]) {
 #endif
     gate_init(); rsrvIocRegister(); gateIocRegister();
     // rsrv is only started by gateStart, once the servers (and so its interfaces) are known.
-    std::cout << "CA Gateway (rsrv-based): configure, then gateStart" << std::endl;
+    std::cout << "CA Gateway " GATEWAY_VERSION_STRING ": configure, then gateStart" << std::endl;
     if (argc > 2) {
         std::cerr << "Usage: " << argv[0] << " [startup-script]" << std::endl;
         gate_exit(1);

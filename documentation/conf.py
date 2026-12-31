@@ -4,13 +4,23 @@
 # Build PDF:   make latexpdf  (output in build/latex, needs a TeX distribution with latexmk)
 
 import importlib.util
+import pathlib
+import re
 
 project = "EPICS Channel Access Gateway v3"
 author = "EPICS Collaboration"
 copyright = "EPICS Collaboration; see LICENSE"
-# Version 3 has no release yet.
-version = "3 (development)"
-release = "3 (development)"
+
+
+def _gateway_version() -> str:
+    """The version from ../src/gateVersion.h, e.g. "3.0.0~a1"."""
+    header = (pathlib.Path(__file__).parent.parent / "src" / "gateVersion.h").read_text()
+    numbers = [re.search(rf"#define GATEWAY_{name}\s+(\d+)", header).group(1)
+               for name in ("VERSION", "REVISION", "MODIFICATION")]
+    return ".".join(numbers) + re.search(r'#define GATEWAY_SUFFIX\s+"(.*)"', header).group(1)
+
+
+version = release = _gateway_version()
 
 extensions = [
     "sphinx.ext.todo",
@@ -49,7 +59,7 @@ if importlib.util.find_spec("furo"):
 else:
     html_theme = "alabaster"
     html_theme_options = {"fixed_sidebar": True, "page_width": "1100px"}
-html_title = "CA Gateway v3 documentation"
+html_title = f"CA Gateway {version} documentation"
 html_show_sourcelink = False
 
 # --- LaTeX / PDF --------------------------------------------------------------------------
