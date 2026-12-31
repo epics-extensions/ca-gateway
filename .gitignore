@@ -9,8 +9,6 @@
 /templates/
 /configure/*.local
 /documentation/build/
-/gate.log
-/ioc.log
 envPaths
 
 O.*/

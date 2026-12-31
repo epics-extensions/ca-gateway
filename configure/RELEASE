@@ -19,11 +19,8 @@
 # Build settings that are NOT module paths should appear in a
 # CONFIG_SITE file.
 
+# Optional, for put logging (only its header files are used):
 #CAPUTLOG=/usr/lib/epics
-
-# PCAS was unbundled from EPICS Base and is needed for building the
-# ca-gateway with EPICS 7
-#PCAS=/your/path/to/modules/pcas/
 
 # EPICS_BASE usually appears last so other apps can override stuff:
 #EPICS_BASE=/usr/lib/epics

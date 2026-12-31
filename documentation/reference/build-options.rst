@@ -39,9 +39,10 @@ Set these in ``configure/RELEASE.local``, or in a ``RELEASE.local`` file in the 
    (the ``gateLoadPutLogText``, ``gateLoadPutLogJson`` and ``gateLoadPutLogFile`` commands);
    otherwise these commands only print that the feature is not built in.
 
-The other settings in ``configure/CONFIG_SITE``
-(``USE_PCRE``, ``USE_DENY_FROM``, ``STAT_PVS``, ``RATE_STATS``, ``CONTROL_PVS``, ``HEARTBEAT_PV``, ``CAS_DIAGNOSTICS``, ``HANDLE_EXCEPTIONS``)
-are left over from the |v2| and have no effect.
+The |v2|'s build options
+(``USE_PCRE2``, ``USE_DENY_FROM``, ``STAT_PVS``, ``RATE_STATS`` and others)
+don't exist here:
+the features they selected are always built in, or no longer exist.
 
 Result
 ------
