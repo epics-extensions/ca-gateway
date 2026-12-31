@@ -359,6 +359,9 @@ struct GateChannel {
         bool released = false; // guarded by gchan->readyMutex
     };
     std::shared_ptr<PropWatch> propWatch;
+    // Monitors being added (gate_add_event()) that wait for the watcher's first event, before
+    // they are in maskSubs: the sweep must not take the watcher for unused. Guarded by maskMutex.
+    int pendingMonitors = 0;
     // An upstream subscription (a MaskSub's, or the property watcher) couldn't be created: the
     // sweep thread retries, see retry_failed_subscriptions().
     std::atomic<bool> subscribeFailed{false};
@@ -1685,7 +1688,7 @@ static void sweep_idle_subscriptions() {
             }
             // The property watcher goes with the last subscription it serves (they had their
             // unsubscribe delay), unless the cache still needs it.
-            bool served = needsData;
+            bool served = needsData || gchan->pendingMonitors > 0;
             for (auto& kv : gchan->maskSubs) served = served || !kv.second->stsack;
             if (gchan->propWatch && !served) {
                 propWatch.swap(gchan->propWatch);
@@ -2673,11 +2676,12 @@ void* gate_add_event(void* channel, gate_event_callback* cb, void* user_arg, voi
     // first monitor: made here, before the monitor's own subscription, and waited for, so that
     // the monitor's first event (from the IOC's event task, in no fixed order with the
     // watcher's) already has units, limits, precision and enum strings.
+    bool made = false;
     if (dbr_type != DBR_STSACK_STRING) {
-        bool made;
         {
             std::lock_guard<std::mutex> lock(gchan->maskMutex);
             made = ensure_watcher_locked(gchan);
+            if (made) gchan->pendingMonitors++;
         }
         if (made) {
             std::unique_lock<std::mutex> lock(gchan->readyMutex);
@@ -2685,6 +2689,7 @@ void* gate_add_event(void* channel, gate_event_callback* cb, void* user_arg, voi
         }
     }
     std::unique_lock<std::mutex> maskLock(gchan->maskMutex);
+    if (made) gchan->pendingMonitors--;
     // A DBR_STSACK_STRING monitor needs that type from the IOC: its own subscription.
     auto msub = get_or_create_mask_sub_locked(gchan, select, dbr_type == DBR_STSACK_STRING);
     usub->owner = msub.get();

@@ -8,6 +8,7 @@ subscriptions, failed gets, a late first update, a PV that appears only later.
   forwarding gets has no data subscription for a claim: no waiting, and gets work.
 - Its property watcher (DBR_CTRL, DBE_PROPERTY) fails: likewise; a `getcache` server then
   answers DBR_CTRL gets without units or precision, a forwarded get has them.
+- The property watcher's first update comes late: a monitor's first update waits for it.
 - The one-shot metadata refresh after a property event fails: the event is still delivered.
 - A forwarded get fails: the client gets the failure, the circuit stays up; a `getcache`
   server answers from the cache.
@@ -134,6 +135,39 @@ def test_failed_metadata_refresh():
         assert units == ["mm", "cm"]
         ca.clear_subscription(subscription[2])
         assert get_fails(chid, ftype=ca.promote_type(chid, use_ctrl=True))  # forwarded
+
+
+def test_slow_property_watcher():
+    """
+    A monitor's first update waits for the property watcher's, however long the IOC takes (up
+    to CLAIM_WAIT): the sweep thread, once a second, used to cancel the watcher meanwhile, as
+    it served no monitor yet. The update then came after CLAIM_WAIT, and property changes never.
+    """
+    delay = 2.5  # more than one sweep
+    with faults_env(False, f"delay event sc:d ctrl {delay}") as ioc:
+        chid, _ = connect("sc:d")
+        updates = []
+        t0 = time.monotonic()
+        subscription = ca.create_subscription(
+            chid, mask=ca.dbr.DBE_VALUE, use_ctrl=True,
+            callback=lambda **kw: updates.append((kw["value"], kw["units"], time.monotonic() - t0)))
+
+        def wait_for_update(value: float):
+            deadline = time.monotonic() + CLAIM_WAIT + 5.0
+            while not (updates and updates[-1][0] == value) and time.monotonic() < deadline:
+                time.sleep(0.05)
+            assert updates and updates[-1][0] == value, updates
+
+        wait_for_update(0.0)
+        value, units, took = updates[0]
+        assert (value, units) == (0.0, "mm")
+        assert delay - 0.5 <= took < CLAIM_WAIT - 2.0
+        ioc.command("units sc:d cm")
+        time.sleep(0.5)
+        ioc.command("put sc:d 1")
+        wait_for_update(1.0)
+        assert updates[-1][1] == "cm"
+        ca.clear_subscription(subscription[2])
 
 
 @pytest.mark.parametrize("getcache", [False, True], ids=["forwarded", "getcache"])
