@@ -1,6 +1,9 @@
 CA Gateway Release Notes
 ========================
 
+## 3.0.0~a2 (not released yet)
+[View diff](https://github.com/epics-extensions/ca-gateway/compare/v3.0.0-a1...v3)
+
 ## 3.0.0~a1 (1 Jan 2027)
 
 First alpha version of a new implementation of the Gateway.

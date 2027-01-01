@@ -10,7 +10,7 @@
 #define GATEWAY_VERSION      3
 #define GATEWAY_REVISION     0
 #define GATEWAY_MODIFICATION 0
-#define GATEWAY_SUFFIX       "~a1"
+#define GATEWAY_SUFFIX       "~a2-DEV"
 
 #define GATEWAY_STRINGIFY_(x) #x
 #define GATEWAY_STRINGIFY(x) GATEWAY_STRINGIFY_(x)
