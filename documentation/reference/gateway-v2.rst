@@ -47,6 +47,8 @@ The wrapper's own options start with two dashes:
 ``--pcre``
    The |v2| was built with ``USE_PCRE2`` (or ``USE_PCRE``):
    its patterns are already Perl-compatible regular expressions.
+   If you don't know, try ``ldd <v2 gateway> | grep pcre``
+   (this finds nothing if the library was linked statically).
 
 ``--neg-regexp``
    The |v2| was built with ``USE_NEG_REGEXP``:
@@ -191,6 +193,11 @@ The pvlist is converted to have the same meaning as in the |v2|:
 
 * Patterns are translated from the |v2|'s default flavour to PCRE2, see below.
   With ``--pcre`` they are taken as they are.
+  A pvlist doesn't tell which of the two it was written for:
+  ``gateway-v2`` prints a warning if patterns look like the other one.
+  Take it seriously:
+  most patterns are valid in both, but mean something else,
+  so that a ``DENY`` line may no longer hide anything.
 * Groups become non-capturing, ``(?:...)``, except in ``ALIAS`` lines.
 * ``ALLOW`` and ``ALIAS`` lines get the group ``DEFAULT`` and the level ``1`` if they don't give them,
   as the |v2| did.

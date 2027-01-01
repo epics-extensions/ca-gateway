@@ -354,6 +354,32 @@ def pcre_group_count(pat):
     return count[0]
 
 
+def looks_like_other_flavour(pat, pcre):
+    """Whether a pattern seems written for the other build of the classic Gateway than `pcre`
+    says: valid in both, but with another meaning, so the conversion can't fail on it."""
+    i, n = 0, len(pat)
+    while i < n:
+        c = pat[i]
+        if c == "\\":
+            d = pat[i + 1:i + 2]
+            if pcre:
+                if d and d in "()|":  # literal characters, which PV names hardly have
+                    return True
+            elif d.isalpha() and d not in "wWsSbB":  # a literal letter: why escape it?
+                return True
+            i += 2
+        elif c == "[":
+            end = pat.find("]", i + (3 if pat.startswith("[^", i) else 2))
+            if not pcre and pat.startswith("[:", i + (2 if pat.startswith("[^", i) else 1)):
+                return True  # a class such as [[:digit:]], which Emacs syntax doesn't have
+            i = n if end < 0 else end + 1
+        elif not pcre and c in "()|{}":  # literal characters
+            return True
+        else:
+            i += 1
+    return False
+
+
 def convert_pattern(pat, capture, pcre, neg_regexp):
     negate = neg_regexp and pat.startswith("!")
     if negate:
@@ -408,6 +434,7 @@ def convert_target(target, groups):
 def convert_pvlist(text, pcre=False, neg_regexp=False, source="pvlist"):
     """Converts a classic pvlist; returns (lines of this gateway's pvlist, notes)."""
     entries, notes = [], []
+    suspects = []
     deny_first = False
     for lineno, raw in enumerate(text.splitlines(), 1):
         where = f"{source}:{lineno}"
@@ -428,6 +455,9 @@ def convert_pvlist(text, pcre=False, neg_regexp=False, source="pvlist"):
             else:
                 notes.append(f"{where}: invalid evaluation order, line ignored")
             continue
+        if (cmd in ("DENY", "ALLOW", "ALIAS", "PATTERN", "PV")
+                and looks_like_other_flavour(pattern, pcre)):
+            suspects.append((where, pattern))
         try:
             if cmd == "DENY":
                 hosts = " ".join(args).replace(",", " ").split()
@@ -475,6 +505,17 @@ def convert_pvlist(text, pcre=False, neg_regexp=False, source="pvlist"):
         else:
             lines.append(f"# {original}")
             lines.append(" ".join(value))
+    if suspects:
+        where, pattern = suspects[0]
+        more = f" and {len(suspects) - 1} more" if len(suspects) > 1 else ""
+        if pcre:
+            text = ("look like the syntax of a classic Gateway built without USE_PCRE2, but were "
+                    "taken as PCRE: if it was, convert without --pcre")
+        else:
+            text = ("look like PCRE, but were converted as the syntax of a classic Gateway built "
+                    "without USE_PCRE2: if it was built with it, convert with --pcre")
+        notes.insert(0, f"WARNING: patterns ({where}: {pattern}{more}) {text}; otherwise "
+                        "they match other names than before, and DENY lines may hide nothing")
     return lines, notes
 
 

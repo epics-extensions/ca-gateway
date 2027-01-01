@@ -277,6 +277,37 @@ def test_pvlist_pcre_build():
                          "a(.*) ALIAS b\\1 DEFAULT 1"]
 
 
+PCRE_LOOK = ["(A|B):.*", "a|b", "x:\\d+", "x:[[:digit:]]+", "x:[^[:alpha:]]", "x{3}", "(?i)x:.*"]
+EMACS_LOOK = ["\\(A\\|B\\):.*", "x:\\(.*\\)", "a\\|b"]
+NEUTRAL = ["SR:.*", "x:[0-9]+", "x\\.VAL", "x:[a(|)]", "x:[](|]", "x:[^]{}]", "\\bx\\w*", "^x?$",
+           "!x:.*"]
+
+
+@pytest.mark.parametrize("command", ["ALLOW", "DENY", "ALIAS y", "DENY FROM 192.0.2.1"])
+def test_warning_about_the_other_flavour(command: str):
+    """A pattern for the other build of the classic Gateway converts, to another meaning: warn."""
+    def warnings(pattern, pcre):
+        _, notes = convert(f"first:.* ALLOW\n{pattern} {command}\n", pcre=pcre)
+        return [n for n in notes if n.startswith("WARNING")]
+
+    for pattern in PCRE_LOOK:
+        (note,) = warnings(pattern, pcre=False)
+        assert f"pvlist:2: {pattern})" in note and "convert with --pcre" in note
+        assert not warnings(pattern, pcre=True), pattern
+    for pattern in EMACS_LOOK:
+        (note,) = warnings(pattern, pcre=True)
+        assert f"pvlist:2: {pattern})" in note and "convert without --pcre" in note
+        assert not warnings(pattern, pcre=False), pattern
+    for pattern in NEUTRAL:
+        assert not warnings(pattern, pcre=False) and not warnings(pattern, pcre=True), pattern
+
+
+def test_one_warning_for_all_patterns():
+    _, notes = convert("(a|b) ALLOW\n(c|d) DENY\n# (e|f) DENY\n(g|h) ALIAS x\n")
+    assert notes[0].startswith("WARNING") and "pvlist:1: (a|b) and 2 more" in notes[0]
+    assert sum(n.startswith("WARNING") for n in notes) == 1
+
+
 def test_pvlist_negated_patterns():
     lines, _ = convert("!ioc:.*  ALLOW\n", neg_regexp=True)
     v3 = Pcre2(lines[1].split()[0])
