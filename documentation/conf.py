@@ -61,6 +61,8 @@ else:
     html_theme_options = {"fixed_sidebar": True, "page_width": "1100px"}
 html_title = f"CA Gateway {version} documentation"
 html_show_sourcelink = False
+html_logo = "_static/ca-gateway-icon.svg"
+html_favicon = "_static/ca-gateway-icon.svg"
 
 # --- LaTeX / PDF --------------------------------------------------------------------------
 latex_engine = "pdflatex"

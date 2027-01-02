@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 256 256" role="img">
+  <title>CA Gateway</title>
+  <path d="M79 128 H150" fill="none" stroke="#c7de37" stroke-width="16"/>
+  <circle cx="79" cy="128" r="16" fill="#c7de37"/>
+  <path d="M115.06 91.94 A51 51 0 1 0 115.06 164.06" fill="none" stroke="#ffffff" stroke-width="24"/>
+  <path d="M146 190 V112 a34 34 0 0 1 68 0 V190" fill="none" stroke="#ffffff" stroke-width="24"/>
+  <path d="M158 120 H232 a8 8 0 0 1 0 16 H158 Z" fill="#c7de37"/>
+</svg>
