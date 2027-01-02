@@ -2,6 +2,8 @@
 
 # EPICS Channel Access Gateway v3
 
+<img src="documentation/_static/ca-gateway-icon.svg" alt="CA Gateway icon" width="128" align="right">
+
 The [EPICS](https://epics-controls.org) Channel Access Gateway
 connects Channel Access clients on one network to the IOCs on another,
 sharing one connection per PV among all its clients.
