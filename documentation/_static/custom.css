@@ -1,0 +1,4 @@
+/* Center the title below the icon in the sidebar (Furo) */
+.sidebar-brand-text {
+    text-align: center;
+}

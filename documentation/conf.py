@@ -59,10 +59,12 @@ if importlib.util.find_spec("furo"):
 else:
     html_theme = "alabaster"
     html_theme_options = {"fixed_sidebar": True, "page_width": "1100px"}
-html_title = f"CA Gateway {version} documentation"
+html_title = f"CA Gateway {version}"
 html_show_sourcelink = False
 html_logo = "_static/ca-gateway-icon.svg"
 html_favicon = "_static/ca-gateway-icon.svg"
+html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 
 # --- LaTeX / PDF --------------------------------------------------------------------------
 latex_engine = "pdflatex"
